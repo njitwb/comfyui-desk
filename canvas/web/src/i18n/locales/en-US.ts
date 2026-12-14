@@ -1116,6 +1116,30 @@ export default {
                 "leftCollabMsg": "Left collaboration room"
             }
         },
+        "taskCenter": {
+            "buttonTitle": "View generation tasks and runtime queue",
+            "title": "Task Center",
+            "buttonText": "Tasks",
+            "buttonActive": "Tasks ({{count}})",
+            "buttonWithPending": "⚡ {{running}} active ({{pending}} queued)",
+            "tabActive": "Active ({{count}})",
+            "tabCompleted": "Completed ({{count}})",
+            "cancelAll": "Cancel All",
+            "cancelAllConfirm": "Are you sure you want to cancel all running and pending tasks?",
+            "clearCompleted": "Clear Completed",
+            "emptyActive": "No tasks currently running",
+            "emptyCompleted": "No completed task history",
+            "locateNode": "Locate node on canvas",
+            "cancelTask": "Cancel task",
+            "retryTask": "Retry task",
+            "copyError": "Copy error details",
+            "errorCopied": "Error details copied to clipboard",
+            "taskSuccess": "Success",
+            "taskFailed": "Failed",
+            "taskCancelled": "Cancelled",
+            "taskPending": "Queued...",
+            "taskRunning": "Generating..."
+        },
         "monitor": {
             "buttonTitle": "Click to view hardware stats and switch ComfyUI hosts",
             "offline": "Offline",
@@ -2108,7 +2132,8 @@ export default {
         "categories": {
             "pose": "Pose",
             "costume": "Outfit",
-            "portrait": "Hairstyle"
+            "portrait": "Hairstyle",
+            "voice": "Voice"
         },
         "renditions": {
             "line": "Line art",
@@ -2417,8 +2442,8 @@ export default {
         }
     },
     "community": {
-        "title": "Community Workflows",
-        "subtitle": "Discover and share ComfyUI workflows contributed by community creators, or port your own workflows into Infinite Canvas via the studio",
+        "title": "AI & Canvas Community",
+        "subtitle": "Discover and share ComfyUI canvas templates, standardized workflows, and LLM/AI knowledge",
         "enterStudio": "Open Workflow Adaptation Studio",
         "studioTitle": "Workflow Adaptation Studio",
         "studioSubtitle": "Import any native ComfyUI workflow or generated image, auto-detect modality, diagnose topology, reassign slots interactively, and integrate directly into Infinite Canvas",

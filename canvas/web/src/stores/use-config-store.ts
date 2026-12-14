@@ -30,9 +30,11 @@ import {
     DEFAULT_LOCAL_COMFYUI_VIDEO_WORKFLOW,
     DEFAULT_BUILTIN_COMFYUI_AUDIO_WORKFLOW,
     DEFAULT_BUILTIN_COMFYUI_FACE_REFINE_WORKFLOW,
+    DEFAULT_BUILTIN_COMFYUI_DEPTH_VIDEO_WORKFLOW,
     getDefaultComfyuiWorkflows,
     getDefaultComfyWorkflowItems,
 } from "@/services/api/comfyui-default-workflows";
+import { DEFAULT_AUDIO_VOICE, normalizeAudioVoiceValue } from "@/lib/audio-generation";
 import i18n from "@/i18n";
 
 export type ApiCallFormat = "openai" | "gemini" | "comfyui";
@@ -87,6 +89,13 @@ export type ChannelModel = {
     supportedTools?: ModelSupportedTools;
 };
 
+export type ChannelTools = {
+    faceRefine?: ComfyuiWorkflow;
+    depthVideo?: ComfyuiWorkflow;
+    maskEdit?: ComfyuiWorkflow;
+    inpaint?: ComfyuiWorkflow;
+};
+
 export type ModelChannel = {
     id: string;
     name: string;
@@ -98,6 +107,7 @@ export type ModelChannel = {
     comfyuiProxyToken?: string;
     supportedModelIds?: string[];
     workflows?: ComfyWorkflowItem[];
+    tools?: ChannelTools;
     comfyuiT2iWorkflow?: ComfyuiWorkflow;
     comfyuiI2iWorkflow?: ComfyuiWorkflow;
     comfyuiInpaintWorkflow?: ComfyuiWorkflow;
@@ -185,41 +195,34 @@ export const COMFYUI_CLOUD_DEFAULT_MODELS: ChannelModel[] = COMFYUI_BUILTIN_DEFA
 export const COMFYUI_DEFAULT_MODELS: ChannelModel[] = COMFYUI_BUILTIN_DEFAULT_MODELS;
 
 /**
- * 默认主机支持的视频模型 ID 清单（开箱即用支持 4 款 MiniMax H3 FP8 + 4 款 INT8 量化模型）
+ * 默认主机支持的视频模型 ID 清单（开箱即用支持 2 款 MiniMax H3 FP8 极速 + 4 款 INT8 量化模型）
  */
 export const DEFAULT_SUPPORTED_VIDEO_MODEL_IDS: string[] = [
     "omni-video-minimax-h3-fp8-4step-pdmd",
-    "omni-video-minimax-h3-fp8",
     "frame-video-minimax-h3-fp8-4step-pdmd",
-    "frame-video-minimax-h3-fp8",
-    "omni-video-minimax-h3-int8-4step-pdmd",
-    "frame-video-minimax-h3-int8-4step-pdmd",
-    "omni-video-minimax-h3-int8-6step-pika",
-    "frame-video-minimax-h3-int8-6step-pika",
     "omni-video-minimax-h3-int8-6step-selflift",
     "frame-video-minimax-h3-int8-6step-selflift",
+    "omni-video-minimax-h3-int8-6step-pika",
+    "frame-video-minimax-h3-int8-6step-pika",
 ];
 
 /**
- * 历史默认视频模型集合（INT8 量化模型未纳入默认清单前的版本）。
+ * 历史默认视频模型集合。
  * 用于识别「该主机的支持模型清单来自旧版默认值」，从而自动补齐后续新增的内置模型，
  * 避免旧配置永久看不到新模型（该字段无任何 UI 编辑入口）。
  */
 export const LEGACY_DEFAULT_SUPPORTED_VIDEO_MODEL_IDS: string[] = [
     "omni-video-minimax-h3-fp8-4step-pdmd",
-    "omni-video-minimax-h3-fp8",
     "frame-video-minimax-h3-fp8-4step-pdmd",
-    "frame-video-minimax-h3-fp8",
 ];
 
 /**
- * 默认主机支持的生图模型 ID 清单（开箱即用支持 4 款标准生图模型）
+ * 默认主机支持的生图模型 ID 清单（开箱即用支持 2 款标准纯文生图模型）
+ * 局部重绘与多图参考已归入图片专属工具
  */
 export const DEFAULT_SUPPORTED_IMAGE_MODEL_IDS: string[] = [
     "image-qwen-2.1",
     "image-z-turbo",
-    "image-flux2-dev",
-    "image-qwen-inpaint",
 ];
 
 /**
@@ -255,10 +258,10 @@ export function isModelSupportedByHost(channel: ModelChannel | undefined, modelI
     if (!channel.supportedModelIds || channel.supportedModelIds.length === 0) {
         return true;
     }
-    // 兼容历史模型别名映射
-    const normalizedId = modelId === "video_minimax_h3_omni"
+    // 兼容历史模型别名映射与已废弃模型回退
+    const normalizedId = modelId === "video_minimax_h3_omni" || modelId === "omni-video-minimax-h3-fp8" || modelId === "omni-video-minimax-h3-int8-4step-pdmd"
         ? "omni-video-minimax-h3-fp8-4step-pdmd"
-        : modelId === "video_minimax_h3_frame"
+        : modelId === "video_minimax_h3_frame" || modelId === "frame-video-minimax-h3-fp8" || modelId === "frame-video-minimax-h3-int8-4step-pdmd"
         ? "frame-video-minimax-h3-fp8-4step-pdmd"
         : modelId;
     if (channel.supportedModelIds.includes(normalizedId) || channel.supportedModelIds.includes(modelId)) {
@@ -295,14 +298,14 @@ export function isModelSupportedByHost(channel: ModelChannel | undefined, modelI
 
 export const defaultConfig: AiConfig = {
     channelMode: "local",
-    baseUrl: "",
+    baseUrl: "http://127.0.0.1:8188",
     apiKey: "",
     apiFormat: "comfyui",
     channels: [
         {
             id: "builtin",
             name: "系统内置 ComfyUI",
-            baseUrl: "",
+            baseUrl: "http://127.0.0.1:8188",
             apiKey: "",
             apiFormat: "comfyui",
             comfyuiProxyUrl: "http://127.0.0.1:8188",
@@ -316,7 +319,14 @@ export const defaultConfig: AiConfig = {
             comfyuiVideoWorkflow: DEFAULT_BUILTIN_COMFYUI_VIDEO_WORKFLOW,
             comfyuiFrameVideoWorkflow: DEFAULT_BUILTIN_COMFYUI_FRAME_VIDEO_WORKFLOW,
             comfyuiAudioWorkflow: DEFAULT_BUILTIN_COMFYUI_AUDIO_WORKFLOW,
+            tools: {
+                faceRefine: DEFAULT_BUILTIN_COMFYUI_FACE_REFINE_WORKFLOW,
+                depthVideo: DEFAULT_BUILTIN_COMFYUI_DEPTH_VIDEO_WORKFLOW,
+                maskEdit: DEFAULT_BUILTIN_COMFYUI_I2I_WORKFLOW,
+                inpaint: DEFAULT_BUILTIN_COMFYUI_INPAINT_WORKFLOW,
+            },
             comfyuiFaceRefineWorkflow: DEFAULT_BUILTIN_COMFYUI_FACE_REFINE_WORKFLOW,
+            comfyuiDepthVideoWorkflow: DEFAULT_BUILTIN_COMFYUI_DEPTH_VIDEO_WORKFLOW,
             models: COMFYUI_BUILTIN_DEFAULT_MODELS,
         },
     ],
@@ -327,7 +337,7 @@ export const defaultConfig: AiConfig = {
     videoModel: "builtin::MiniMax H3 全能 (INT8 6步 SelfLift)",
     textModel: "builtin::Qwen3.5 4B",
     audioModel: "builtin::MiniMax Music 03",
-    audioVoice: "alloy",
+    audioVoice: DEFAULT_AUDIO_VOICE,
     audioFormat: "mp3",
     audioSpeed: "1",
     audioInstructions: "",
@@ -661,12 +671,19 @@ export const useConfigStore = create<ConfigStore>()(
                     ids: Array.isArray(persistedToolbar?.ids) ? persistedToolbar.ids : defaultToolbar.ids,
                     showLabels: typeof persistedToolbar?.showLabels === "boolean" ? persistedToolbar.showLabels : defaultToolbar.showLabels,
                 };
+                const defaultChannel = channels[0];
+                const defaultUrl = getChannelBaseUrl(defaultChannel);
+                const defaultToken = getChannelToken(defaultChannel);
+                const activeChannelId = defaultChannel?.id || config.channelId || "builtin";
                 return {
                     ...current,
                     webdav: { ...defaultWebdavSyncConfig, ...persistedWebdav },
                     config: {
                         ...config,
                         channelMode: "local",
+                        channelId: activeChannelId,
+                        baseUrl: defaultUrl,
+                        apiKey: defaultToken,
                         apiFormat: normalizeApiFormat(config.apiFormat),
                         channels,
                         models,
@@ -675,7 +692,7 @@ export const useConfigStore = create<ConfigStore>()(
                         videoModel: resolveOption(config.videoModel, defaultConfig.videoModel, "video"),
                         textModel: resolveOption(config.textModel || config.model, defaultConfig.textModel, "text"),
                         audioModel: normalizeModelOptionValue(config.audioModel || defaultConfig.audioModel, channels),
-                        audioVoice: config.audioVoice || defaultConfig.audioVoice,
+                        audioVoice: normalizeAudioVoiceValue(config.audioVoice || defaultConfig.audioVoice),
                         audioFormat: config.audioFormat || defaultConfig.audioFormat,
                         audioSpeed: config.audioSpeed || defaultConfig.audioSpeed,
                         audioInstructions: config.audioInstructions || "",
@@ -779,8 +796,25 @@ function mergeBuiltinSupportedModelIds(existing: string[] | undefined): string[]
     return result;
 }
 
+export function getChannelBaseUrl(channel?: Partial<ModelChannel> | null): string {
+    const raw = (channel?.comfyuiProxyUrl || channel?.baseUrl || "http://127.0.0.1:8188").trim();
+    return raw.replace(/\/+$/, "");
+}
+
+export function getChannelToken(channel?: Partial<ModelChannel> | null): string {
+    return (channel?.comfyuiProxyToken !== undefined ? channel.comfyuiProxyToken : channel?.apiKey || "").trim();
+}
+
 export function createModelChannel(channel?: Partial<ModelChannel>, options?: { preprovisionComfyuiModels?: boolean }): ModelChannel {
     const isCloud = isCloudChannel(channel);
+    const rawUrl = (channel?.comfyuiProxyUrl !== undefined
+        ? channel.comfyuiProxyUrl
+        : channel?.baseUrl !== undefined
+          ? channel.baseUrl
+          : isCloud
+            ? ""
+            : "http://127.0.0.1:8188").trim().replace(/\/+$/, "");
+    const rawToken = (channel?.comfyuiProxyToken !== undefined ? channel.comfyuiProxyToken : channel?.apiKey !== undefined ? channel.apiKey : "").trim();
     const workflows = getDefaultComfyuiWorkflows(channel);
     const defaultWorkflowItems = getDefaultComfyWorkflowItems(channel);
     const defaultModels = COMFYUI_BUILTIN_DEFAULT_MODELS;
@@ -788,16 +822,22 @@ export function createModelChannel(channel?: Partial<ModelChannel>, options?: { 
     const result: ModelChannel = {
         id: channel?.id?.trim() || nanoid(),
         name: channel?.name?.trim() || (isCloud ? "云端 ComfyUI" : "系统内置 ComfyUI"),
-        baseUrl: channel?.baseUrl !== undefined ? channel.baseUrl : "",
-        apiKey: channel?.apiKey !== undefined ? channel.apiKey : "",
+        baseUrl: rawUrl,
+        apiKey: rawToken,
         apiFormat: "comfyui",
         models: models.length ? models : options?.preprovisionComfyuiModels !== false ? [...defaultModels] : [],
-        comfyuiProxyUrl: channel?.comfyuiProxyUrl !== undefined ? channel.comfyuiProxyUrl : isCloud ? "" : "http://127.0.0.1:8188",
-        comfyuiProxyToken: channel?.comfyuiProxyToken !== undefined ? channel.comfyuiProxyToken : "",
+        comfyuiProxyUrl: rawUrl,
+        comfyuiProxyToken: rawToken,
         supportedModelIds: channel?.supportedModelIds !== undefined
             ? mergeBuiltinSupportedModelIds(channel.supportedModelIds)
             : [...DEFAULT_SUPPORTED_MODEL_IDS],
         workflows: mergeBuiltinWorkflows(channel?.workflows, defaultWorkflowItems),
+        tools: channel?.tools || {
+            faceRefine: channel?.comfyuiFaceRefineWorkflow || workflows.faceRefine,
+            depthVideo: channel?.comfyuiDepthVideoWorkflow || workflows.depthVideo,
+            maskEdit: workflows.i2i,
+            inpaint: workflows.inpaint,
+        },
         comfyuiT2iWorkflow: channel?.comfyuiT2iWorkflow !== undefined ? channel.comfyuiT2iWorkflow : workflows.t2i,
         comfyuiI2iWorkflow: channel?.comfyuiI2iWorkflow !== undefined ? channel.comfyuiI2iWorkflow : workflows.i2i,
         comfyuiInpaintWorkflow: channel?.comfyuiInpaintWorkflow !== undefined ? channel.comfyuiInpaintWorkflow : workflows.inpaint,
@@ -857,17 +897,20 @@ export function encodeChannelModel(channelId: string, model: string) {
     return `${channelId}${CHANNEL_MODEL_SEPARATOR}${model.trim()}`;
 }
 
-export function isChannelModelValue(value: string) {
+export function isChannelModelValue(value?: string | null) {
+    if (!value || typeof value !== "string") return false;
     return value.includes(CHANNEL_MODEL_SEPARATOR);
 }
 
-export function decodeChannelModel(value: string) {
+export function decodeChannelModel(value?: string | null) {
+    if (!value || typeof value !== "string") return null;
     const index = value.indexOf(CHANNEL_MODEL_SEPARATOR);
     if (index < 0) return null;
     return { channelId: value.slice(0, index), model: value.slice(index + CHANNEL_MODEL_SEPARATOR.length) };
 }
 
-export function modelOptionName(value: string) {
+export function modelOptionName(value?: string | null) {
+    if (!value || typeof value !== "string") return "";
     return decodeChannelModel(value)?.model || value;
 }
 
@@ -894,17 +937,17 @@ export function normalizeModelOptionValue(value: string | undefined, channels: M
     return channel && channel.models.some((item) => item.name === model) ? encodeChannelModel(channel.id, model) : model;
 }
 
-export function resolveModelChannel(config: AiConfig, value: string) {
-    if (config.channelId) {
-        const matched = config.channels.find((channel) => channel.id === config.channelId);
-        if (matched) return matched;
-    }
-    const decoded = decodeChannelModel(value);
+export function resolveModelChannel(config: AiConfig, value?: string) {
+    const decoded = value ? decodeChannelModel(value) : null;
     if (decoded) {
         const matched = config.channels.find((channel) => channel.id === decoded.channelId);
         if (matched) return matched;
     }
-    const model = decoded?.model || value;
+    if (config.channelId) {
+        const matched = config.channels.find((channel) => channel.id === config.channelId);
+        if (matched) return matched;
+    }
+    const model = decoded?.model || value || config.model || config.imageModel || "";
     const cap = guessCapability(model);
     const preferredCand = cap === "video" ? config.videoModel : cap === "text" ? config.textModel : cap === "audio" ? config.audioModel : config.imageModel;
     const modelCandidates = [preferredCand, config.model, config.videoModel, config.imageModel, config.textModel, config.audioModel].filter(Boolean) as string[];
@@ -925,8 +968,8 @@ export function resolveModelRequestConfig(config: AiConfig, value: string) {
     return {
         ...config,
         model: modelOptionName(value || config.model),
-        baseUrl: channel.baseUrl || channel.comfyuiProxyUrl || "",
-        apiKey: channel.apiKey || channel.comfyuiProxyToken || "",
+        baseUrl: getChannelBaseUrl(channel),
+        apiKey: getChannelToken(channel),
         apiFormat: channel.apiFormat,
     };
 }

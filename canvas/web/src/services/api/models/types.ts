@@ -72,16 +72,42 @@ export interface ModelSupportedTools {
     [key: string]: boolean | undefined;
 }
 
-export interface WorkflowModelProfile {
+export interface ModelMentionFormat {
+    image?: string;
+    video?: string;
+    audio?: string;
+}
+
+export interface BaseModelProfile {
     id: string;
     name: string;
+    shortName?: string;
     capability: ModelCapabilityType;
-    protocol: "comfyui";
     category: ModelCategoryType;
+    tool?: boolean;
     steps?: number;
     capabilityConfig: WorkflowCapabilityConfig;
-    slotMapping: Record<string, string>;
     description?: string;
     supportedTools?: ModelSupportedTools;
     durationOffset?: number;
+    mentionFormat?: ModelMentionFormat;
 }
+
+export interface ComfyuiModelProfile extends BaseModelProfile {
+    protocol: "comfyui";
+    workflowId?: string;
+    slotMapping: Record<string, string>;
+}
+
+/**
+ * 驱动扩展协议描述符 (预留本地/私有 REST 推理协议适配接口，禁止引入外部商业闭源模型)
+ */
+export interface RestApiModelProfile extends BaseModelProfile {
+    protocol: "http_rest";
+    endpoint: string;
+    method?: "POST" | "GET";
+    fieldMapping: Record<string, string>;
+    headers?: Record<string, string>;
+}
+
+export type WorkflowModelProfile = ComfyuiModelProfile | RestApiModelProfile;

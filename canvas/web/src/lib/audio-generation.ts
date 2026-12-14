@@ -1,18 +1,15 @@
-export const audioVoiceOptions = [
-    { value: "alloy", label: "Alloy" },
-    { value: "ash", label: "Ash" },
-    { value: "ballad", label: "Ballad" },
-    { value: "coral", label: "Coral" },
-    { value: "echo", label: "Echo" },
-    { value: "fable", label: "Fable" },
-    { value: "nova", label: "Nova" },
-    { value: "onyx", label: "Onyx" },
-    { value: "sage", label: "Sage" },
-    { value: "shimmer", label: "Shimmer" },
-    { value: "verse", label: "Verse" },
-    { value: "marin", label: "Marin" },
-    { value: "cedar", label: "Cedar" },
-];
+import voicesData from "@/data/system-presets/voices.json";
+
+export const audioVoiceOptions = (
+    voicesData.assets as Array<{ id: string; name: string; subtitle?: string; lang?: string }>
+).map((item) => ({
+    value: item.id,
+    label: item.subtitle ? `${item.name} (${item.subtitle})` : item.name,
+    title: item.name,
+    lang: item.lang,
+}));
+
+export const DEFAULT_AUDIO_VOICE = audioVoiceOptions[0]?.value || "zh-confident-young-male";
 
 export const audioFormatOptions = [
     { value: "mp3", label: "MP3" },
@@ -24,7 +21,7 @@ export const audioFormatOptions = [
 ];
 
 export function normalizeAudioVoiceValue(value: string) {
-    return audioVoiceOptions.some((item) => item.value === value) ? value : "alloy";
+    return audioVoiceOptions.some((item) => item.value === value) ? value : DEFAULT_AUDIO_VOICE;
 }
 
 export function normalizeAudioFormatValue(value: string) {
@@ -58,4 +55,21 @@ export function audioMimeType(format: string) {
     if (format === "flac") return "audio/flac";
     if (format === "pcm") return "audio/pcm";
     return "audio/mpeg";
+}
+
+/** 根据 URL、文件路径或 MIME 类型推断标准音频扩展名 ('wav' | 'mp3' | 'opus' | 'aac' | 'flac') */
+export function resolveAudioExtension(urlOrMime?: string): string {
+    if (!urlOrMime) return "mp3";
+    const lower = urlOrMime.toLowerCase();
+    if (lower.includes(".wav") || lower.includes("audio/wav")) return "wav";
+    if (lower.includes(".ogg") || lower.includes("audio/ogg") || lower.includes(".opus") || lower.includes("audio/opus")) return "opus";
+    if (lower.includes(".aac") || lower.includes("audio/aac")) return "aac";
+    if (lower.includes(".flac") || lower.includes("audio/flac")) return "flac";
+    return "mp3";
+}
+
+/** 根据 URL、文件路径或扩展名推断标准音频 MIME 类型 */
+export function resolveAudioMimeType(urlOrExt?: string): string {
+    const ext = resolveAudioExtension(urlOrExt);
+    return audioMimeType(ext);
 }

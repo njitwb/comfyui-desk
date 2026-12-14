@@ -391,7 +391,7 @@
     },
     "class_type": "UNETLoader",
     "_meta": {
-      "title": "H3 model"
+      "title": "select_models_diffusion_models"
     }
   },
   "109": {
@@ -402,13 +402,12 @@
     },
     "class_type": "CLIPLoader",
     "_meta": {
-      "title": "Text encoder"
+      "title": "select_models_clip"
     }
   },
   "112": {
     "inputs": {
-      "file": "canvas-video-video-1790494457326-r0ogf.mp4",
-      "video-preview": ""
+      "file": "canvas-video-video-1790494457326-r0ogf.mp4"
     },
     "class_type": "LoadVideo",
     "_meta": {

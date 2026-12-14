@@ -1116,6 +1116,30 @@ export default {
                 "leftCollabMsg": "已退出协同房间"
             }
         },
+        "taskCenter": {
+            "buttonTitle": "查看生成任务列表与运行状态",
+            "title": "任务中心",
+            "buttonText": "任务",
+            "buttonActive": "任务 ({{count}})",
+            "buttonWithPending": "⚡ {{running}} 运行 ({{pending}} 排队)",
+            "tabActive": "进行中 ({{count}})",
+            "tabCompleted": "已完成 ({{count}})",
+            "cancelAll": "全部取消",
+            "cancelAllConfirm": "确定要中止当前所有正在生成和排队的任务吗？",
+            "clearCompleted": "清空已完成",
+            "emptyActive": "暂无进行中的生成任务",
+            "emptyCompleted": "暂无已完成的任务记录",
+            "locateNode": "在画布中定位节点",
+            "cancelTask": "取消任务",
+            "retryTask": "重试任务",
+            "copyError": "复制错误详情",
+            "errorCopied": "已复制错误信息到剪贴板",
+            "taskSuccess": "生成成功",
+            "taskFailed": "生成失败",
+            "taskCancelled": "已取消",
+            "taskPending": "等待排队中...",
+            "taskRunning": "正在生成中..."
+        },
         "monitor": {
             "buttonTitle": "点击查看硬件负载与切换 ComfyUI 主机",
             "offline": "离线",
@@ -2108,7 +2132,8 @@ export default {
         "categories": {
             "pose": "姿态",
             "costume": "服装",
-            "portrait": "发型"
+            "portrait": "发型",
+            "voice": "声音"
         },
         "renditions": {
             "line": "线稿",
@@ -2417,8 +2442,8 @@ export default {
         }
     },
     "community": {
-        "title": "开源社区工作流",
-        "subtitle": "探索与分享由社区创作者贡献的 ComfyUI 工作流，或进入工坊将您自己的工作流一键适配至画布中",
+        "title": "AI 与画布社区",
+        "subtitle": "探索与分享 ComfyUI 画布模板、标准化工作流以及大语言模型与 AI 前沿知识",
         "enterStudio": "进入工作流适配工坊",
         "studioTitle": "工作流适配工坊",
         "studioSubtitle": "导入任意 ComfyUI 原生工作流或生成图，自动识别模态、诊断拓扑、可视化重映射插槽，并一键接入无限画布",

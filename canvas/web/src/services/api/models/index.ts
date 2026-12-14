@@ -6,8 +6,6 @@ import type {
 } from "./types";
 import {
     videoMinimaxH3OmniFp8PdmdProfile,
-    videoMinimaxH3OmniFp8Profile,
-    videoMinimaxH3OmniInt8PdmdProfile,
     videoMinimaxH3OmniInt8PikaProfile,
     videoMinimaxH3OmniInt8SelfLiftProfile,
     videoMinimaxH3OmniProfile,
@@ -15,8 +13,6 @@ import {
 } from "./video-minimax-h3-omni";
 import {
     videoMinimaxH3FrameFp8PdmdProfile,
-    videoMinimaxH3FrameFp8Profile,
-    videoMinimaxH3FrameInt8PdmdProfile,
     videoMinimaxH3FrameInt8PikaProfile,
     videoMinimaxH3FrameInt8SelfLiftProfile,
     videoMinimaxH3FrameProfile,
@@ -27,8 +23,14 @@ import {
     imageFlux2DevProfile,
     imageQwenInpaintProfile,
     IMAGE_WORKFLOW_MODELS,
+    IMAGE_TOOL_WORKFLOW_MODELS,
     IMAGE_STANDARD_ASPECT_RATIOS,
 } from "./image-models";
+import {
+    videoH3FaceRefineProfile,
+    videoDepthReshotProfile,
+    BUILTIN_VIDEO_TOOL_WORKFLOW_MODELS,
+} from "./tool-models";
 import {
     textQwen35Profile,
     textQwen35ChatProfile,
@@ -50,26 +52,35 @@ export * from "./audio-models";
 export * from "./constraint-engine";
 
 /**
- * 系统内置视频工作流模型清单（4 款 FP8 + 6 款 INT8 量化模型）
+ * 系统内置视频工作流模型清单（收敛为 6 款精选模型：极速 FP8 4步、超分 INT8 6步 SelfLift 与质感 INT8 6步 Pika）
  * 顺序敏感：FP8 4步 PDMD 必须首位，作为视频节点的默认回退模型
  */
 export const BUILTIN_VIDEO_WORKFLOW_MODELS: WorkflowModelProfile[] = [
     videoMinimaxH3OmniFp8PdmdProfile,
-    videoMinimaxH3OmniFp8Profile,
     videoMinimaxH3FrameFp8PdmdProfile,
-    videoMinimaxH3FrameFp8Profile,
-    videoMinimaxH3OmniInt8PdmdProfile,
-    videoMinimaxH3FrameInt8PdmdProfile,
-    videoMinimaxH3OmniInt8PikaProfile,
-    videoMinimaxH3FrameInt8PikaProfile,
     videoMinimaxH3OmniInt8SelfLiftProfile,
     videoMinimaxH3FrameInt8SelfLiftProfile,
+    videoMinimaxH3OmniInt8PikaProfile,
+    videoMinimaxH3FrameInt8PikaProfile,
 ];
 
 /**
- * 系统内置图片工作流模型清单（4 款原生工作流模型）
+ * 系统内置图片工作流模型清单（收敛为 2 款纯文生图模型：Qwen 2.1 与 Z-Turbo）
  */
 export const BUILTIN_IMAGE_WORKFLOW_MODELS: WorkflowModelProfile[] = IMAGE_WORKFLOW_MODELS;
+
+/**
+ * 系统内置图片工具工作流模型清单（Flux.2 Dev 图生图/多图参考、Qwen 局部重绘）
+ */
+export const BUILTIN_IMAGE_TOOL_WORKFLOW_MODELS: WorkflowModelProfile[] = IMAGE_TOOL_WORKFLOW_MODELS;
+
+/**
+ * 系统内置工具工作流模型注册表 (图像工具 + 视频工具)
+ */
+export const BUILTIN_TOOL_WORKFLOW_MODELS: WorkflowModelProfile[] = [
+    ...BUILTIN_IMAGE_TOOL_WORKFLOW_MODELS,
+    ...BUILTIN_VIDEO_TOOL_WORKFLOW_MODELS,
+];
 
 /**
  * 系统内置文本工作流模型清单（2 款标准文本/反推模型）
@@ -82,7 +93,7 @@ export const BUILTIN_TEXT_WORKFLOW_MODELS: WorkflowModelProfile[] = TEXT_WORKFLO
 export const BUILTIN_AUDIO_WORKFLOW_MODELS_LIST: WorkflowModelProfile[] = BUILTIN_AUDIO_WORKFLOW_MODELS;
 
 /**
- * 系统内置工作流模型注册表（视频 + 图片 + 文本 + 音频）
+ * 系统内置主工作流模型注册表（视频 6 款 + 图片 2 款 + 文本 1 款 + 音频 1 款，共 10 款主生成模型）
  */
 export const BUILTIN_WORKFLOW_MODELS: WorkflowModelProfile[] = [
     ...BUILTIN_VIDEO_WORKFLOW_MODELS,
@@ -100,8 +111,8 @@ export function getModelProfile(modelIdOrCategory?: string): WorkflowModelProfil
         ? modelIdOrCategory.slice(modelIdOrCategory.indexOf("::") + 2).trim()
         : modelIdOrCategory.trim();
 
-    // 1. 精确匹配 ID
-    const directMatch = BUILTIN_WORKFLOW_MODELS.find((m) => m.id === clean);
+    // 1. 精确匹配主模型或工具模型 ID
+    const directMatch = BUILTIN_WORKFLOW_MODELS.find((m) => m.id === clean) || BUILTIN_TOOL_WORKFLOW_MODELS.find((m) => m.id === clean);
     if (directMatch) return directMatch;
 
     // 1.1 从工作流 ID 派生模型 ID
@@ -111,9 +122,15 @@ export function getModelProfile(modelIdOrCategory?: string): WorkflowModelProfil
         if (matched) return matched;
     }
 
-    // 2. 匹配历史别名
+    // 2. 匹配历史别名与已废弃规格平滑回退
     if (clean === "video_minimax_h3_omni") return videoMinimaxH3OmniFp8PdmdProfile;
     if (clean === "video_minimax_h3_frame") return videoMinimaxH3FrameFp8PdmdProfile;
+    if (clean === "omni-video-minimax-h3-fp8" || clean === "omni-video-minimax-h3-int8-4step-pdmd") {
+        return videoMinimaxH3OmniInt8SelfLiftProfile;
+    }
+    if (clean === "frame-video-minimax-h3-fp8" || clean === "frame-video-minimax-h3-int8-4step-pdmd") {
+        return videoMinimaxH3FrameInt8SelfLiftProfile;
+    }
 
     // 3. 匹配分类名称或简短别名
     const lower = clean.toLowerCase();
@@ -121,13 +138,13 @@ export function getModelProfile(modelIdOrCategory?: string): WorkflowModelProfil
         return videoMinimaxH3OmniFp8PdmdProfile;
     }
     if (lower === "omni 20" || lower === "omni_20") {
-        return videoMinimaxH3OmniFp8Profile;
+        return videoMinimaxH3OmniInt8SelfLiftProfile;
     }
     if (lower === "frame" || lower === "framevideo" || lower === "frame 4" || lower === "frame_4") {
         return videoMinimaxH3FrameFp8PdmdProfile;
     }
     if (lower === "frame 20" || lower === "frame_20") {
-        return videoMinimaxH3FrameFp8Profile;
+        return videoMinimaxH3FrameInt8SelfLiftProfile;
     }
 
     // 4. 图片模型别名匹配
@@ -194,10 +211,47 @@ export function getModelProfile(modelIdOrCategory?: string): WorkflowModelProfil
         return audioMinimaxMusic3Profile;
     }
 
-    // 7. 模糊匹配已知模型的名称
-    return BUILTIN_WORKFLOW_MODELS.find(
-        (m) => m.name.toLowerCase() === lower || m.name.toLowerCase().includes(lower)
+    // 7. 工具模型别名匹配
+    if (
+        lower === "video-h3-face-refine" ||
+        lower === "facerefine" ||
+        lower === "face_refine" ||
+        lower === "tool-face-refine-h3" ||
+        lower === "h3-face-refine"
+    ) {
+        return videoH3FaceRefineProfile;
+    }
+    if (
+        lower === "video-depth-reshot" ||
+        lower === "depthvideo" ||
+        lower === "depth_video" ||
+        lower === "tool-depth-video-reshot" ||
+        lower === "depth-reshot"
+    ) {
+        return videoDepthReshotProfile;
+    }
+
+    // 8. 模糊匹配已知主模型或工具模型的名称
+    return (
+        BUILTIN_WORKFLOW_MODELS.find(
+            (m) => m.name.toLowerCase() === lower || m.name.toLowerCase().includes(lower)
+        ) ||
+        BUILTIN_TOOL_WORKFLOW_MODELS.find(
+            (m) => m.name.toLowerCase() === lower || m.name.toLowerCase().includes(lower)
+        )
     );
+}
+
+/**
+ * 获取用于在紧凑工具栏/胶囊中展示的精炼短模型名
+ */
+export function getModelShortName(profile?: { id?: string; name: string; shortName?: string } | null): string {
+    if (!profile) return "";
+    if (profile.shortName) return profile.shortName;
+    const name = profile.name || "";
+    return name
+        .replace(/^MiniMax\s+/i, "")
+        .replace(/^Qwen-Image\s+/i, "Qwen ");
 }
 
 /**
@@ -357,6 +411,7 @@ export interface DispatchedWorkflowParams {
     seed?: number;
     step?: number;
     steps?: number;
+    count?: number;
     assetIds?: string[];
     videoAssetIds?: string[];
     audioAssetIds?: string[];
@@ -444,6 +499,13 @@ export function dispatchComfyuiModelWorkflow(
             if ("seed" in node.inputs) node.inputs.seed = params.seed;
             else if ("noise_seed" in node.inputs) node.inputs.noise_seed = params.seed;
             else if ("value" in node.inputs) node.inputs.value = params.seed;
+        }
+
+        // 批量数量插槽绑定 (batch_size / count)
+        if ((title === "batch_size" || title === "batch" || title === "count") && params.count !== undefined) {
+            if ("value" in node.inputs) node.inputs.value = params.count;
+            else if ("batch_size" in node.inputs) node.inputs.batch_size = params.count;
+            else if ("Number" in node.inputs) node.inputs.Number = String(params.count);
         }
 
         // 采样步数插槽绑定 (严格匹配 _meta.title === "step")
@@ -624,3 +686,5 @@ export function dispatchComfyuiModelWorkflow(
 
     return cloned;
 }
+
+export * from "./tool-models";

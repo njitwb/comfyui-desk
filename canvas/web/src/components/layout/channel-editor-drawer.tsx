@@ -99,9 +99,11 @@ export function ChannelEditorDrawer({ open, channel, onSave, onClose }: { open: 
         if (proxyUrl && !/^https?:\/\/.+/i.test(proxyUrl)) {
             errors.url = t("config.channelEditor.comfyuiProxyUrlError");
         }
+        proxyUrl = proxyUrl.replace(/\/+$/, "");
         setProxyErrors(errors);
         if (Object.keys(errors).length) return;
 
+        const proxyToken = (draft.comfyuiProxyToken || "").trim();
         const savedWorkflows = currentWorkflows;
         const t2iDef = savedWorkflows.find((w) => w.category === "t2i" && w.isDefault) || savedWorkflows.find((w) => w.category === "t2i");
         const i2iDef = savedWorkflows.find((w) => w.category === "i2i" && w.isDefault) || savedWorkflows.find((w) => w.category === "i2i");
@@ -116,7 +118,10 @@ export function ChannelEditorDrawer({ open, channel, onSave, onClose }: { open: 
         onSave({
             ...draft,
             name: draft.name.trim() || t("config.channels.unnamed"),
+            baseUrl: proxyUrl,
             comfyuiProxyUrl: proxyUrl,
+            apiKey: proxyToken,
+            comfyuiProxyToken: proxyToken,
             workflows: savedWorkflows,
             models: normalizeChannelModels(draft.models),
             comfyuiT2iWorkflow: t2iDef ? { name: t2iDef.name, json: t2iDef.json, createdAt: t2iDef.createdAt, isBuiltin: t2iDef.isBuiltin } : undefined,
@@ -126,6 +131,12 @@ export function ChannelEditorDrawer({ open, channel, onSave, onClose }: { open: 
             comfyuiVideoWorkflow: videoDef ? { name: videoDef.name, json: videoDef.json, createdAt: videoDef.createdAt, isBuiltin: videoDef.isBuiltin } : undefined,
             comfyuiFrameVideoWorkflow: frameDef ? { name: frameDef.name, json: frameDef.json, createdAt: frameDef.createdAt, isBuiltin: frameDef.isBuiltin } : undefined,
             comfyuiAudioWorkflow: audioDef ? { name: audioDef.name, json: audioDef.json, createdAt: audioDef.createdAt, isBuiltin: audioDef.isBuiltin } : undefined,
+            tools: {
+                faceRefine: faceRefineDef ? { name: faceRefineDef.name, json: faceRefineDef.json, createdAt: faceRefineDef.createdAt, isBuiltin: faceRefineDef.isBuiltin } : undefined,
+                depthVideo: depthVideoDef ? { name: depthVideoDef.name, json: depthVideoDef.json, createdAt: depthVideoDef.createdAt, isBuiltin: depthVideoDef.isBuiltin } : undefined,
+                maskEdit: i2iDef ? { name: i2iDef.name, json: i2iDef.json, createdAt: i2iDef.createdAt, isBuiltin: i2iDef.isBuiltin } : undefined,
+                inpaint: inpaintDef ? { name: inpaintDef.name, json: inpaintDef.json, createdAt: inpaintDef.createdAt, isBuiltin: inpaintDef.isBuiltin } : undefined,
+            },
             comfyuiFaceRefineWorkflow: faceRefineDef ? { name: faceRefineDef.name, json: faceRefineDef.json, createdAt: faceRefineDef.createdAt, isBuiltin: faceRefineDef.isBuiltin } : undefined,
             comfyuiDepthVideoWorkflow: depthVideoDef ? { name: depthVideoDef.name, json: depthVideoDef.json, createdAt: depthVideoDef.createdAt, isBuiltin: depthVideoDef.isBuiltin } : undefined,
         });

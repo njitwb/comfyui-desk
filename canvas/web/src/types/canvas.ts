@@ -77,6 +77,11 @@ export type CanvasNodeMetadata = {
     content?: string;
     composerContent?: string;
     prompt?: string;
+    config?: { imageModel?: string; videoModel?: string; audioModel?: string; textModel?: string };
+    isPresetVoice?: boolean;
+    lang?: string;
+    gender?: string;
+    tags?: string[];
     effectivePrompt?: string;
     generationReferences?: CanvasGenerationReferenceSnapshot[];
     generationOriginNodeId?: string;

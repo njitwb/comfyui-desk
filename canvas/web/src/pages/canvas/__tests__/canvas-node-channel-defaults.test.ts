@@ -14,7 +14,9 @@ describe("Channel default workflow binding on node creation", () => {
         expect(resolveModelIdFromWorkflowId("builtin-text-qwen3-5")).toBe("text-qwen-35");
         expect(resolveModelIdFromWorkflowId("builtin-audio-minimax-music-3")).toBe("audio-minimax-music-3");
         expect(resolveModelIdFromWorkflowId("builtin-omni-video-minimax-h3-fp8-4step-pdmd")).toBe("omni-video-minimax-h3-fp8-4step-pdmd");
-        expect(resolveModelIdFromWorkflowId("builtin-omni-video-minimax-h3-fp8")).toBe("omni-video-minimax-h3-fp8");
+        expect(resolveModelIdFromWorkflowId("builtin-frame-video-minimax-h3-fp8-4step-pdmd")).toBe("frame-video-minimax-h3-fp8-4step-pdmd");
+        // 已下线的 FP8 20 步旧 ID 不再从工作流反解（历史节点由 getModelProfile 回退到 SelfLift）
+        expect(resolveModelIdFromWorkflowId("builtin-omni-video-minimax-h3-fp8")).toBeUndefined();
     });
 
     it("creates image node metadata using channel default workflow", () => {
@@ -45,14 +47,14 @@ describe("Channel default workflow binding on node creation", () => {
         expect(initialMetadata?.workflowId).toContain("omni-video-minimax-h3-int8-6step-selflift");
         expect(initialMetadata?.modelId).toBe("omni-video-minimax-h3-int8-6step-selflift");
 
-        // 2. 将渠道默认视频工作流切换为 20step
-        store.setChannelDefaultWorkflow(channel.id, "omniVideo", `${channel.id}-omni-video-minimax-h3-fp8`);
+        // 2. 将渠道默认视频工作流切换为 FP8 4步 PDMD（FP8 20 步工作流已随 v0.26.0 下线）
+        store.setChannelDefaultWorkflow(channel.id, "omniVideo", `${channel.id}-omni-video-minimax-h3-fp8-4step-pdmd`);
         const updatedConfig = useConfigStore.getState().config;
 
-        // 3. 再次生成视频节点默认 metadata，必须跟随渠道默认生效为 20step
-        const video20Metadata = createDefaultNodeMetadata(CanvasNodeType.Video, updatedConfig);
-        expect(video20Metadata?.workflowId).toContain("omni-video-minimax-h3-fp8");
-        expect(video20Metadata?.modelId).toBe("omni-video-minimax-h3-fp8");
+        // 3. 再次生成视频节点默认 metadata，必须跟随渠道默认生效为 FP8 4步 PDMD
+        const videoPdmdMetadata = createDefaultNodeMetadata(CanvasNodeType.Video, updatedConfig);
+        expect(videoPdmdMetadata?.workflowId).toContain("omni-video-minimax-h3-fp8-4step-pdmd");
+        expect(videoPdmdMetadata?.modelId).toBe("omni-video-minimax-h3-fp8-4step-pdmd");
     });
 
     it("creates text and audio node metadata using channel defaults", () => {

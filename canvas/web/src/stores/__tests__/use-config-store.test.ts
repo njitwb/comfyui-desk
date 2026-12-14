@@ -5,10 +5,14 @@ import {
     DEFAULT_SUPPORTED_IMAGE_MODEL_IDS,
     LEGACY_DEFAULT_SUPPORTED_VIDEO_MODEL_IDS,
     createModelChannel,
+    decodeChannelModel,
     defaultConfig,
+    encodeChannelModel,
     isAiConfigReady,
+    isChannelModelValue,
     isModelSupportedByHost,
     modelOptionLabel,
+    modelOptionName,
     modelOptionsFromChannels,
     normalizeApiFormat,
     normalizeChannelModels,
@@ -151,6 +155,25 @@ describe("ComfyUI model resolution", () => {
         expect(res2.id).toBe("channel-2");
         expect(res2.comfyuiProxyUrl).toBe("http://192.168.1.200:8188");
     });
+
+    it("resolves explicit channel model prefix even when config.channelId points to a different channel", () => {
+        const chan1 = createModelChannel({ id: "chan-1", comfyuiProxyUrl: "http://127.0.0.1:8188", models: [{ name: "model-a", capability: "image" }] });
+        const chan2 = createModelChannel({ id: "chan-2", comfyuiProxyUrl: "http://192.168.31.188:8188/", models: [{ name: "model-a", capability: "image" }] });
+        const cfg: AiConfig = { ...defaultConfig, channelId: "chan-1", channels: [chan1, chan2] };
+
+        const resolved = resolveModelChannel(cfg, "chan-2::model-a");
+        expect(resolved.id).toBe("chan-2");
+        expect(resolved.baseUrl).toBe("http://192.168.31.188:8188");
+    });
+
+    it("synchronizes baseUrl and comfyuiProxyUrl and strips trailing slash in createModelChannel", () => {
+        const chan = createModelChannel({
+            baseUrl: "http://127.0.0.1:8188",
+            comfyuiProxyUrl: "http://192.168.31.188:8188/",
+        });
+        expect(chan.baseUrl).toBe("http://192.168.31.188:8188");
+        expect(chan.comfyuiProxyUrl).toBe("http://192.168.31.188:8188");
+    });
 });
 
 describe("persistence merge stability", () => {
@@ -252,7 +275,7 @@ describe("persistence merge stability", () => {
         useConfigStore.getState().updateConfig("videoModel", "builtin::MiniMax H3 全能 (INT8 6步 SelfLift)");
         useConfigStore.getState().updateConfig("textModel", "builtin::Qwen3.5 4B");
         useConfigStore.getState().updateConfig("canvasImageCount", "5");
-        useConfigStore.getState().updateConfig("audioVoice", "echo");
+        useConfigStore.getState().updateConfig("audioVoice", "zh-confident-young-male");
         useConfigStore.getState().updateConfig("audioFormat", "wav");
         useConfigStore.getState().updateConfig("audioSpeed", "1.25");
         useConfigStore.getState().updateConfig("audioInstructions", "Speak in a calm voice");
@@ -266,7 +289,7 @@ describe("persistence merge stability", () => {
         expect(config.videoModel).toBe("builtin::MiniMax H3 全能 (INT8 6步 SelfLift)");
         expect(config.textModel).toBe("builtin::Qwen3.5 4B");
         expect(config.canvasImageCount).toBe("5");
-        expect(config.audioVoice).toBe("echo");
+        expect(config.audioVoice).toBe("zh-confident-young-male");
         expect(config.audioFormat).toBe("wav");
         expect(config.audioSpeed).toBe("1.25");
         expect(config.audioInstructions).toBe("Speak in a calm voice");
@@ -386,22 +409,19 @@ describe("default built-in ComfyUI channel", () => {
             "MiniMax H3 首尾帧 (INT8 6步 SelfLift)",
             "MiniMax Music 03",
         ]);
-        expect(defaultConfig.channels[0].workflows?.length).toBe(19);
+        expect(defaultConfig.channels[0].workflows?.length).toBe(15);
+        expect(defaultConfig.channels[0].tools).toBeDefined();
+        expect(defaultConfig.channels[0].tools?.faceRefine).toBeDefined();
+        expect(defaultConfig.channels[0].tools?.depthVideo).toBeDefined();
         expect(defaultConfig.channels[0].supportedModelIds).toEqual([
             "omni-video-minimax-h3-fp8-4step-pdmd",
-            "omni-video-minimax-h3-fp8",
             "frame-video-minimax-h3-fp8-4step-pdmd",
-            "frame-video-minimax-h3-fp8",
-            "omni-video-minimax-h3-int8-4step-pdmd",
-            "frame-video-minimax-h3-int8-4step-pdmd",
-            "omni-video-minimax-h3-int8-6step-pika",
-            "frame-video-minimax-h3-int8-6step-pika",
             "omni-video-minimax-h3-int8-6step-selflift",
             "frame-video-minimax-h3-int8-6step-selflift",
+            "omni-video-minimax-h3-int8-6step-pika",
+            "frame-video-minimax-h3-int8-6step-pika",
             "image-qwen-2.1",
             "image-z-turbo",
-            "image-flux2-dev",
-            "image-qwen-inpaint",
             "text-qwen-35",
             "audio-minimax-music-3",
         ]);
@@ -411,8 +431,9 @@ describe("default built-in ComfyUI channel", () => {
         const customChannel = createModelChannel({ id: "my-custom", name: "自定义 ComfyUI" });
         expect(customChannel.name).toBe("自定义 ComfyUI");
         expect(customChannel.models.length).toBe(8);
-        expect(customChannel.workflows?.length).toBe(19);
-        expect(customChannel.supportedModelIds?.length).toBe(16);
+        expect(customChannel.workflows?.length).toBe(15);
+        expect(customChannel.tools).toBeDefined();
+        expect(customChannel.supportedModelIds?.length).toBe(10);
         expect(customChannel.workflows?.every((w) => w.isBuiltin)).toBe(true);
         expect(customChannel.comfyuiT2iWorkflow?.isBuiltin).toBe(true);
         expect(customChannel.comfyuiI2iWorkflow?.isBuiltin).toBe(true);
@@ -441,12 +462,12 @@ describe("isModelSupportedByHost & updateChannelSupportedModels", () => {
             supportedModelIds: ["omni-video-minimax-h3-fp8-4step-pdmd"],
         });
         expect(isModelSupportedByHost(restrictedChannel, "omni-video-minimax-h3-fp8-4step-pdmd")).toBe(true);
-        expect(isModelSupportedByHost(restrictedChannel, "omni-video-minimax-h3-fp8")).toBe(false);
-        expect(isModelSupportedByHost(restrictedChannel, "frame-video-minimax-h3-fp8")).toBe(false);
+        expect(isModelSupportedByHost(restrictedChannel, "omni-video-minimax-h3-int8-6step-pika")).toBe(false);
+        expect(isModelSupportedByHost(restrictedChannel, "frame-video-minimax-h3-int8-6step-pika")).toBe(false);
     });
 
     it("evolves legacy default supportedModelIds by appending newly added builtin models", () => {
-        // 旧版默认清单（INT8 量化模型纳入默认前）：4 视频 + 4 图 + 1 文 + 1 音
+        // 旧版默认清单：2 视频 + 4 图 + 1 文 + 1 音
         const legacyDefaultIds = [
             ...LEGACY_DEFAULT_SUPPORTED_VIDEO_MODEL_IDS,
             ...DEFAULT_SUPPORTED_IMAGE_MODEL_IDS,
@@ -455,13 +476,13 @@ describe("isModelSupportedByHost & updateChannelSupportedModels", () => {
         ];
         const migrated = createModelChannel({ id: "legacy-188", name: "188", supportedModelIds: legacyDefaultIds });
 
-        expect(migrated.supportedModelIds).toContain("omni-video-minimax-h3-int8-4step-pdmd");
-        expect(migrated.supportedModelIds).toContain("frame-video-minimax-h3-int8-4step-pdmd");
+        expect(migrated.supportedModelIds).toContain("omni-video-minimax-h3-int8-6step-selflift");
+        expect(migrated.supportedModelIds).toContain("frame-video-minimax-h3-int8-6step-selflift");
         expect(migrated.supportedModelIds).toContain("omni-video-minimax-h3-int8-6step-pika");
         expect(migrated.supportedModelIds).toContain("frame-video-minimax-h3-int8-6step-pika");
         expect(migrated.supportedModelIds?.slice(0, legacyDefaultIds.length)).toEqual(legacyDefaultIds);
-        expect(isModelSupportedByHost(migrated, "omni-video-minimax-h3-int8-4step-pdmd")).toBe(true);
-        expect(isModelSupportedByHost(migrated, "frame-video-minimax-h3-int8-4step-pdmd")).toBe(true);
+        expect(isModelSupportedByHost(migrated, "omni-video-minimax-h3-int8-6step-pika")).toBe(true);
+        expect(isModelSupportedByHost(migrated, "frame-video-minimax-h3-int8-6step-pika")).toBe(true);
 
         // 幂等：重复归一不会不断增长
         const normalizedAgain = createModelChannel(migrated);
@@ -479,7 +500,7 @@ describe("isModelSupportedByHost & updateChannelSupportedModels", () => {
             supportedModelIds: ["omni-video-minimax-h3-fp8-4step-pdmd", "image-qwen-2.1"],
         });
         expect(curated.supportedModelIds).toEqual(["omni-video-minimax-h3-fp8-4step-pdmd", "image-qwen-2.1"]);
-        expect(isModelSupportedByHost(curated, "omni-video-minimax-h3-int8-4step-pdmd")).toBe(false);
+        expect(isModelSupportedByHost(curated, "omni-video-minimax-h3-int8-6step-pika")).toBe(false);
     });
 
     it("keeps an explicitly empty supportedModelIds empty (open-by-default)", () => {
@@ -489,10 +510,10 @@ describe("isModelSupportedByHost & updateChannelSupportedModels", () => {
 
     it("allows image models by default when channel has only legacy video supportedModelIds", () => {
         const legacyVideoOnlyChannel = createModelChannel({
-            supportedModelIds: ["omni-video-minimax-h3-fp8-4step-pdmd", "frame-video-minimax-h3-fp8"],
+            supportedModelIds: ["omni-video-minimax-h3-fp8-4step-pdmd"],
         });
         // Video model not in whitelist is blocked
-        expect(isModelSupportedByHost(legacyVideoOnlyChannel, "omni-video-minimax-h3-fp8")).toBe(false);
+        expect(isModelSupportedByHost(legacyVideoOnlyChannel, "omni-video-minimax-h3-int8-6step-pika")).toBe(false);
         // Image models are permitted by default for legacy channels that never configured image whitelist
         expect(isModelSupportedByHost(legacyVideoOnlyChannel, "image-qwen-2.1")).toBe(true);
         expect(isModelSupportedByHost(legacyVideoOnlyChannel, "image-z-turbo")).toBe(true);
@@ -500,11 +521,51 @@ describe("isModelSupportedByHost & updateChannelSupportedModels", () => {
 
     it("updates channel supported models in store", () => {
         useConfigStore.setState({ config: defaultConfig });
-        useConfigStore.getState().updateChannelSupportedModels("builtin", ["frame-video-minimax-h3-fp8"]);
+        useConfigStore.getState().updateChannelSupportedModels("builtin", ["frame-video-minimax-h3-fp8-4step-pdmd"]);
         const channel = useConfigStore.getState().config.channels.find((c) => c.id === "builtin");
-        expect(channel?.supportedModelIds).toEqual(["frame-video-minimax-h3-fp8"]);
-        expect(isModelSupportedByHost(channel, "frame-video-minimax-h3-fp8")).toBe(true);
+        expect(channel?.supportedModelIds).toEqual(["frame-video-minimax-h3-fp8-4step-pdmd"]);
+        expect(isModelSupportedByHost(channel, "frame-video-minimax-h3-fp8-4step-pdmd")).toBe(true);
         expect(isModelSupportedByHost(channel, "omni-video-minimax-h3-fp8-4step-pdmd")).toBe(false);
     });
 });
+
+describe("decodeChannelModel & resolveModelChannel defensive guards", () => {
+    it("handles undefined, null, or empty string safely without throwing", () => {
+        expect(decodeChannelModel(undefined)).toBeNull();
+        expect(decodeChannelModel(null)).toBeNull();
+        expect(decodeChannelModel("")).toBeNull();
+        expect(decodeChannelModel("plain-model")).toBeNull();
+
+        expect(isChannelModelValue(undefined)).toBe(false);
+        expect(isChannelModelValue(null)).toBe(false);
+        expect(isChannelModelValue("")).toBe(false);
+
+        expect(modelOptionName(undefined)).toBe("");
+        expect(modelOptionName(null)).toBe("");
+        expect(modelOptionName("plain-model")).toBe("plain-model");
+    });
+
+    it("correctly decodes encoded channel model strings", () => {
+        const encoded = encodeChannelModel("chan1", "my-model");
+        expect(isChannelModelValue(encoded)).toBe(true);
+        expect(decodeChannelModel(encoded)).toEqual({ channelId: "chan1", model: "my-model" });
+        expect(modelOptionName(encoded)).toBe("my-model");
+    });
+
+    it("safely resolves model channel when value is omitted or undefined", () => {
+        const config: AiConfig = {
+            ...defaultConfig,
+            channelId: "",
+            channels: [
+                createModelChannel({ id: "chan-default", models: [{ name: "Flux2.Dev", capability: "image" }] }),
+            ],
+            imageModel: "Flux2.Dev",
+        };
+        // Calling resolveModelChannel without second argument should not throw TypeError
+        const resolved = resolveModelChannel(config);
+        expect(resolved).toBeDefined();
+        expect(resolved?.id).toBe("chan-default");
+    });
+});
+
 

@@ -18,6 +18,7 @@ import {
 } from "./comfyui-progress-channel";
 import type { ReferenceImage } from "@/types/image";
 import type { ReferenceAudio, ReferenceVideo } from "@/types/media";
+import { resolveAudioExtension } from "@/lib/audio-generation";
 
 export { formatIngestSuccessMessage, ingestWorkflow, type IngestOptions, type IngestResult, type DetectedSlotInfo, type AmbiguityInfo } from "./comfyui-adapter";
 import {
@@ -823,8 +824,9 @@ function estimateComfyuiDataUrlBytes(dataUrl: string): number | undefined {
     return Math.max(0, Math.floor((payloadLength * 3) / 4) - padding);
 }
 
-function normalizeBaseUrl(baseUrl: string) {
-    return baseUrl.trim().replace(/\/+$/, "");
+function normalizeBaseUrl(baseUrl?: string) {
+    const trimmed = (baseUrl || "").trim().replace(/\/+$/, "");
+    return trimmed || "http://127.0.0.1:8188";
 }
 
 const COMFYUI_CLIENT_ID_STORAGE_PREFIX = "infinite-canvas:comfyui-client-id:";
@@ -2340,8 +2342,8 @@ export async function requestComfyuiImage(req: ComfyuiImageRequest): Promise<Com
             ? { json: profileWorkflow.json }
             : undefined;
         if (!workflow) throw new ComfyuiNoWorkflowError(i18n.t("comfyui.noWorkflow", { model: requestModel }));
-        const baseUrl = (channel.comfyuiProxyUrl || "").trim();
-        const token = channel.comfyuiProxyToken;
+        const baseUrl = (channel.comfyuiProxyUrl || channel.baseUrl || "").trim().replace(/\/+$/, "");
+        const token = channel.comfyuiProxyToken || channel.apiKey;
 
         if (!jobId) {
             if (!modelProfile) {
@@ -2520,8 +2522,8 @@ export async function requestComfyuiInpaint(req: ComfyuiInpaintRequest): Promise
         if (!inpaintWorkflow) {
             throw new ComfyuiNoWorkflowError(i18n.t("comfyui.noInpaintWorkflow"));
         }
-        const baseUrl = (channel.comfyuiProxyUrl || "").trim();
-        const token = channel.comfyuiProxyToken;
+        const baseUrl = (channel.comfyuiProxyUrl || channel.baseUrl || "").trim().replace(/\/+$/, "");
+        const token = channel.comfyuiProxyToken || channel.apiKey;
 
         if (!jobId) {
             // 1. Upload source image and mask image
@@ -2940,8 +2942,8 @@ export async function requestComfyuiText(req: ComfyuiTextRequest): Promise<{ tex
         if (!textWorkflow) {
             throw new ComfyuiNoWorkflowError(i18n.t("comfyui.noTextWorkflow"));
         }
-        const baseUrl = (channel.comfyuiProxyUrl || "").trim();
-        const token = channel.comfyuiProxyToken;
+        const baseUrl = (channel.comfyuiProxyUrl || channel.baseUrl || "").trim().replace(/\/+$/, "");
+        const token = channel.comfyuiProxyToken || channel.apiKey;
 
         if (!jobId) {
             let assetId: string | undefined;
@@ -3562,8 +3564,8 @@ export async function submitComfyuiVideoJob(req: ComfyuiVideoRequest): Promise<{
         throw new ComfyuiNoWorkflowError(i18n.t(videoMode === "frame" ? "comfyui.noFrameVideoWorkflow" : "comfyui.noVideoWorkflow"));
     }
 
-    const baseUrl = (channel.comfyuiProxyUrl || "").trim();
-    const token = channel.comfyuiProxyToken;
+    const baseUrl = (channel.comfyuiProxyUrl || channel.baseUrl || "").trim().replace(/\/+$/, "");
+    const token = channel.comfyuiProxyToken || channel.apiKey;
 
     try {
         let toolSourceUrl: string | undefined;
@@ -3641,7 +3643,8 @@ export async function submitComfyuiVideoJob(req: ComfyuiVideoRequest): Promise<{
                     const rawUrl = ref?.url || (ref as unknown as { dataUrl?: string })?.dataUrl || (ref as unknown as { src?: string })?.src || "";
                     const resolvedUrl = await resolveMediaUrl(ref?.storageKey, rawUrl);
                     if (resolvedUrl) {
-                        const id = await uploadComfyuiAsset(baseUrl, token, resolvedUrl, `ref_audio_${i + 1}.mp3`, req.signal);
+                        const ext = resolveAudioExtension(ref?.type || resolvedUrl);
+                        const id = await uploadComfyuiAsset(baseUrl, token, resolvedUrl, `ref_audio_${i + 1}.${ext}`, req.signal);
                         audioAssetIds.push(id);
                     }
                 }
@@ -3710,8 +3713,8 @@ export async function pollComfyuiVideoJob(
 export async function requestComfyuiVideo(req: ComfyuiVideoRequest): Promise<{ url: string; mimeType: string; jobId: string }> {
     const rawModel = req.model || req.config.videoModel || req.config.model;
     const channel = resolveVideoRequestChannel(req, rawModel);
-    const baseUrl = (channel.comfyuiProxyUrl || "").trim();
-    const token = channel.comfyuiProxyToken;
+    const baseUrl = (channel.comfyuiProxyUrl || channel.baseUrl || "").trim().replace(/\/+$/, "");
+    const token = channel.comfyuiProxyToken || channel.apiKey;
 
     let jobId = req.jobId || "";
     try {
@@ -3790,8 +3793,8 @@ export async function requestComfyuiAudio(req: ComfyuiAudioRequest): Promise<Com
     const channel = req.channelId
         ? req.config.channels?.find((c) => c.id === req.channelId) || resolveModelChannel(req.config, rawModel)
         : resolveModelChannel(req.config, rawModel);
-    const baseUrl = (channel.comfyuiProxyUrl || "").trim();
-    const token = channel.comfyuiProxyToken;
+    const baseUrl = (channel.comfyuiProxyUrl || channel.baseUrl || "").trim().replace(/\/+$/, "");
+    const token = channel.comfyuiProxyToken || channel.apiKey;
 
     const modelProfile = getModelProfile(rawModel || "audio-minimax-music-3");
 

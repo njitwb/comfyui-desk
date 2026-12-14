@@ -133,11 +133,16 @@ export function AppConfigPanel({ showDoneButton = false, initialTab = "channels"
         if (!target) return;
         const reordered = [target, ...config.channels.filter((c) => c.id !== id)];
         const nextConfig = withChannels(config, reordered, target);
+        const targetUrl = (target.comfyuiProxyUrl || target.baseUrl || "").trim().replace(/\/+$/, "");
+        const targetToken = (target.comfyuiProxyToken !== undefined ? target.comfyuiProxyToken : target.apiKey || "").trim();
         const t2i = target.models.find((m) => m.name === "ComfyUI T2I" || m.capability === "image");
         const video = target.models.find((m) => m.name === "ComfyUI Video" || m.capability === "video");
         const text = target.models.find((m) => m.name === "ComfyUI LLM" || m.capability === "text");
         saveConfig({
             ...nextConfig,
+            channelId: target.id,
+            baseUrl: targetUrl || nextConfig.baseUrl,
+            apiKey: targetToken || nextConfig.apiKey,
             ...(t2i ? { model: encodeChannelModel(target.id, t2i.name), imageModel: encodeChannelModel(target.id, t2i.name) } : {}),
             ...(video ? { videoModel: encodeChannelModel(target.id, video.name) } : {}),
             ...(text ? { textModel: encodeChannelModel(target.id, text.name) } : {}),
@@ -395,7 +400,7 @@ export function AppConfigPanel({ showDoneButton = false, initialTab = "channels"
                                                             {/* 工具增强工作流 */}
                                                             <div className="space-y-2">
                                                                 <div className="text-xs font-semibold text-stone-700 dark:text-stone-300">
-                                                                    工具增强工作流（局部编辑 / 人脸修复）
+                                                                    工具工作流（Tools：局部编辑 / 人脸修复 / 深度视频）
                                                                 </div>
                                                                 <div className="space-y-2">
                                                                     <div>
@@ -626,13 +631,17 @@ export function AppConfigModal() {
 }
 
 function withChannels(config: AiConfig, channels: ModelChannel[], changed?: ModelChannel): AiConfig {
+    const defaultChannel = channels[0];
+    const defaultUrl = (defaultChannel?.comfyuiProxyUrl || defaultChannel?.baseUrl || config.baseUrl || "").trim().replace(/\/+$/, "");
+    const defaultToken = (defaultChannel?.comfyuiProxyToken !== undefined ? defaultChannel.comfyuiProxyToken : defaultChannel?.apiKey || config.apiKey || "").trim();
     const next: AiConfig = {
         ...config,
         channels,
+        channelId: defaultChannel?.id || config.channelId,
         models: modelOptionsFromChannels(channels),
-        baseUrl: channels[0]?.baseUrl || config.baseUrl,
-        apiKey: channels[0]?.apiKey || config.apiKey,
-        apiFormat: channels[0]?.apiFormat || config.apiFormat,
+        baseUrl: defaultUrl,
+        apiKey: defaultToken,
+        apiFormat: defaultChannel?.apiFormat || config.apiFormat,
     };
     let imageModel = pickDefaultModel(next, "image", config.imageModel);
     // A freshly added/edited ComfyUI channel becomes the default image model when none is set yet.

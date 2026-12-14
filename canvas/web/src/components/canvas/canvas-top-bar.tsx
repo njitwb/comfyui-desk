@@ -5,9 +5,11 @@ import { useTranslation } from "react-i18next";
 
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { CanvasComfyuiMonitor } from "./canvas-comfyui-monitor";
+import { CanvasTaskCenter } from "./canvas-task-center";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useCanvasSidePanelStore } from "@/stores/use-canvas-side-panel-store";
 import { useThemeStore } from "@/stores/use-theme-store";
+import { type TaskItemRecord } from "@/stores/canvas/use-task-store";
 import { DOCS_URL } from "@/constant/env";
 
 export function CanvasTopBar({
@@ -33,6 +35,10 @@ export function CanvasTopBar({
     agentOpen,
     compactAgentStatus,
     onToggleAgent,
+    onLocateNode,
+    onRetryTask,
+    onCancelTask,
+    onCancelAll,
 }: {
     title: string;
     titleDraft: string;
@@ -56,6 +62,10 @@ export function CanvasTopBar({
     agentOpen: boolean;
     compactAgentStatus: { connected: boolean; enabled: boolean; activity: string };
     onToggleAgent: () => void;
+    onLocateNode?: (nodeId: string) => void;
+    onRetryTask?: (record: TaskItemRecord) => void;
+    onCancelTask?: (nodeId: string) => void;
+    onCancelAll?: () => void;
 }) {
     const colorTheme = useThemeStore((state) => state.theme);
     const { t } = useTranslation();
@@ -144,6 +154,12 @@ export function CanvasTopBar({
 
                 <div className="pointer-events-auto flex items-center gap-1.5">
                     <CanvasComfyuiMonitor />
+                    <CanvasTaskCenter
+                        onLocateNode={onLocateNode}
+                        onRetryTask={onRetryTask}
+                        onCancelTask={onCancelTask}
+                        onCancelAll={onCancelAll}
+                    />
                     <UserStatusActions variant="canvas" onOpenShortcuts={() => setShortcutsOpen(true)} onOpenPlugins={onOpenPlugins} />
                     <span className="h-6 w-px" style={{ background: theme.toolbar.border }} />
                     <Button

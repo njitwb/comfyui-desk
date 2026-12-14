@@ -1,13 +1,14 @@
 import { memo, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
-import { Scissors } from "lucide-react";
+import { X } from "lucide-react";
 
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import type { CanvasConnection, CanvasNodeData, ConnectionHandle, Position, ViewportTransform } from "@/types/canvas";
 import {
     CANVAS_HANDLE_OFFSET,
-    findClosestPointOnCubicBezier,
+    getConnectionBezierCurve,
+    getCubicBezierPoint,
     type CubicBezierCurve,
 } from "@/lib/canvas/canvas-node-geometry";
 
@@ -54,73 +55,63 @@ function ConnectionPathInner({
     onContextMenu,
 }: ConnectionPathProps) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
-    const [hoverPoint, setHoverPoint] = useState<Position | null>(null);
+    const [isHovered, setIsHovered] = useState(false);
+    const [hoverScale, setHoverScale] = useState<number | null>(null);
     const cutFiredRef = useRef(false);
 
-    const startX = from.position.x + from.width + CANVAS_HANDLE_OFFSET;
-    const startY = from.position.y + from.height / 2;
-    const endX = to.position.x - CANVAS_HANDLE_OFFSET;
-    const endY = to.position.y + to.height / 2;
-    const dx = Math.abs(endX - startX);
-    const curvature = Math.max(dx * 0.5, 50);
-
     const curve = useMemo<CubicBezierCurve>(
-        () => [
-            { x: startX, y: startY },
-            { x: startX + curvature, y: startY },
-            { x: endX - curvature, y: endY },
-            { x: endX, y: endY },
-        ],
-        [startX, startY, curvature, endX, endY],
+        () => getConnectionBezierCurve(from, to),
+        [from.position.x, from.position.y, from.width, from.height, to.position.x, to.position.y, to.height],
     );
 
-    const pathD = `M ${startX} ${startY} C ${startX + curvature} ${startY}, ${endX - curvature} ${endY}, ${endX} ${endY}`;
+    const pathD = `M ${curve[0].x} ${curve[0].y} C ${curve[1].x} ${curve[1].y}, ${curve[2].x} ${curve[2].y}, ${curve[3].x} ${curve[3].y}`;
+    const midPoint = useMemo(() => getCubicBezierPoint(curve, 0.5), [curve]);
 
     const safeScale = viewport?.k && viewport.k > 0 ? viewport.k : 1;
-    const isHovered = Boolean(hoverPoint);
-    const isGlowActive = isSelected || isHovered;
-    const highlightBlue = "#0ea5e9";
+    const activeScale = hoverScale && hoverScale > 0 ? hoverScale : safeScale;
+    const buttonScale = Math.min(1.25, Math.max(0.6, 1 / activeScale));
+    const hoverHitStrokeWidth = Math.min(20, Math.max(12, 12 / activeScale));
+
     const strokeColor = invalid
         ? "#ef4444"
-        : isGlowActive || active
-          ? highlightBlue
-          : theme.mode === "dark"
-            ? "#3f3f46"
-            : theme.node.muted;
-    const strokeWidth = invalid ? 2.5 : isGlowActive ? 2.5 : active ? 2.2 : 1.8;
+        : isSelected
+          ? "#0ea5e9"
+          : isHovered
+            ? theme.mode === "dark"
+              ? "#a1a1aa"
+              : "#71717a"
+            : active
+              ? "#0ea5e9"
+              : theme.mode === "dark"
+                ? "#3f3f46"
+                : theme.node.muted;
+    const strokeWidth = invalid ? 2.5 : isSelected ? 2.5 : isHovered ? 2.2 : active ? 2.2 : 1.8;
+    const strokeOpacity = invalid ? 1 : isSelected ? 1 : isHovered ? 0.85 : active ? 0.95 : 0.45;
 
     const handlePointerMove = (event: ReactPointerEvent<SVGElement>) => {
+        setIsHovered(true);
         const svg = event.currentTarget.ownerSVGElement;
         if (svg && svg.getScreenCTM) {
             const ctm = svg.getScreenCTM();
             if (ctm) {
-                const pt = svg.createSVGPoint();
-                pt.x = event.clientX;
-                pt.y = event.clientY;
-                const worldPt = pt.matrixTransform(ctm.inverse());
-                setHoverPoint({ x: worldPt.x, y: worldPt.y });
+                const liveK = Math.hypot(ctm.a, ctm.b) || ctm.a || 1;
+                setHoverScale(liveK);
                 return;
             }
         }
-        if (!viewport) return;
-        const worldX = (event.clientX - viewport.x) / safeScale;
-        const worldY = (event.clientY - viewport.y) / safeScale;
-        setHoverPoint({ x: worldX, y: worldY });
+        if (viewport?.k) {
+            setHoverScale(viewport.k);
+        }
     };
 
     const handlePointerLeave = () => {
-        setHoverPoint(null);
+        setIsHovered(false);
     };
 
-    const scissorsPos = useMemo(() => {
-        if (!hoverPoint) return null;
-        return findClosestPointOnCubicBezier(curve, hoverPoint);
-    }, [hoverPoint, curve]);
-
-    const handleCut = (event: ReactMouseEvent) => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        event.stopPropagation();
+    const handleCut = (event?: ReactMouseEvent) => {
+        if (event && event.button !== 0) return;
+        event?.preventDefault();
+        event?.stopPropagation();
         if (cutFiredRef.current) return;
         cutFiredRef.current = true;
         onDisconnect?.();
@@ -133,6 +124,11 @@ function ConnectionPathInner({
         if (event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
+        // Alt/Option 单击直接秒切断
+        if (event.altKey) {
+            handleCut(event);
+            return;
+        }
         // 双击兜底：快速双击时 event.detail === 2 直接剪断
         if (event.detail === 2) {
             handleCut(event);
@@ -152,10 +148,9 @@ function ConnectionPathInner({
             {/* Expanded hover & click detection hit area */}
             <path
                 data-connection-id={connection.id}
-                data-connection-scissors="true"
                 d={pathD}
                 stroke="transparent"
-                strokeWidth={Math.max(32, 32 / safeScale)}
+                strokeWidth={hoverHitStrokeWidth}
                 fill="none"
                 style={{ cursor: "pointer", pointerEvents: "stroke" }}
                 onPointerEnter={handlePointerMove}
@@ -164,6 +159,10 @@ function ConnectionPathInner({
                 onPointerDown={(event) => {
                     if (event.button === 0) {
                         event.stopPropagation();
+                        if (event.altKey) {
+                            event.preventDefault();
+                            handleCut(event);
+                        }
                     }
                 }}
                 onClick={handleClick}
@@ -182,12 +181,12 @@ function ConnectionPathInner({
                 stroke={strokeColor}
                 strokeWidth={strokeWidth}
                 strokeDasharray={invalid ? "6,4" : undefined}
-                strokeOpacity={invalid ? 1 : isGlowActive ? 1 : active ? 0.95 : 0.45}
+                strokeOpacity={strokeOpacity}
                 fill="none"
                 style={{
                     filter: invalid
                         ? "drop-shadow(0 0 6px rgba(239, 68, 68, 0.6))"
-                        : isGlowActive
+                        : isSelected
                           ? "drop-shadow(0 0 4px rgba(14, 165, 233, 0.85)) drop-shadow(0 0 8px rgba(14, 165, 233, 0.45))"
                           : active
                             ? "drop-shadow(0 0 4px rgba(14, 165, 233, 0.5))"
@@ -196,21 +195,39 @@ function ConnectionPathInner({
                 }}
             />
 
-            {/* Scissors appears only on hover, with fixed scale regardless of canvas zoom */}
-            {scissorsPos ? (
+            {/* Midpoint circular delete button appears ONLY when connection is selected */}
+            {isSelected ? (
                 <g
                     data-connection-id={connection.id}
-                    data-connection-scissors="true"
-                    transform={`translate(${scissorsPos.x}, ${scissorsPos.y}) scale(${1 / safeScale})`}
-                    style={{ pointerEvents: "none" }}
+                    data-connection-delete-button="true"
+                    transform={`translate(${midPoint.x}, ${midPoint.y}) scale(${buttonScale})`}
+                    style={{ cursor: "pointer", pointerEvents: "all" }}
+                    onPointerDown={(event) => {
+                        event.stopPropagation();
+                        if (event.button === 0) {
+                            event.preventDefault();
+                            handleCut(event);
+                        }
+                    }}
+                    onClick={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        handleCut(event);
+                    }}
                 >
-                    <Scissors
-                        x={-9}
-                        y={-9}
-                        size={18}
-                        strokeWidth={2.2}
-                        className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] filter"
+                    <circle r={14} fill="transparent" />
+                    <circle
+                        r={9}
+                        className="fill-red-500 hover:fill-red-600 transition-colors drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]"
                     />
+                    <X
+                        x={-5}
+                        y={-5}
+                        size={10}
+                        strokeWidth={2.5}
+                        className="text-white pointer-events-none"
+                    />
+                    <title>断开连线 (Delete / Backspace)</title>
                 </g>
             ) : null}
         </g>
