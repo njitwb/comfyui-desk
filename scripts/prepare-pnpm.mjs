@@ -23,7 +23,7 @@ const target = path.join(root, 'resources', 'pnpm')
 const entry = path.join(target, 'bin', 'pnpm.mjs')
 const nodeExe = path.join(root, 'resources', 'node-runtime', process.platform === 'win32' ? 'node.exe' : 'node')
 
-// 已验证可用的版本：pnpm 12 的入口是 ESM 的 bin/pnpm.mjs，能在随包 Node 22 上运行
+// 已验证可用的版本：pnpm 12 的入口是 ESM 的 bin/pnpm.mjs，能在随包 Node 24 上运行
 const VERSION = process.argv[2] || process.env.PNPM_VERSION || '12.11.2'
 
 /** 用随包 Node 跑 pnpm --version，取回版本号；跑不起来返回 null */

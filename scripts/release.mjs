@@ -35,7 +35,7 @@ if (bump) {
 
 run('node scripts/prepare-python.mjs')
 run('node scripts/prepare-git.mjs')
-// 便携 Node 22：dsh 要求 Node ^22.19，Electron 自带的 20.18.3 跑不了
+// 便携 Node 24：dsh 要求 Node ^24.22.3，Electron 自带的 20.18.3 跑不了
 run('node scripts/prepare-node.mjs')
 run('node scripts/prepare-pnpm.mjs')
 run('npm run typecheck')

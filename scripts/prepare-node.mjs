@@ -2,9 +2,9 @@
 /**
  * 准备随安装包分发的便携 Node 运行时（只取可执行文件，不带 npm/pnpm）。
  *
- * 为什么需要它：DeepSeek Harness（@deepseek-ai/dsh）要求 Node `^22.19 || >=24`，
+ * 为什么需要它：DeepSeek Harness（@deepseek-ai/dsh）要求 Node `^24.22.3 || >=26.13.1`，
  * 而应用内置的 Electron 33 只带 Node 20.18.3 —— 用 ELECTRON_RUN_AS_NODE 跑 dsh 会静默退出。
- * 因此单独分发一份 Node 22 LTS 给 dsh 用，其余部分（canvas-agent 等）继续用 Electron 自带运行时。
+ * 因此单独分发一份 Node 24 给 dsh 用，其余部分（canvas-agent 等）继续用 Electron 自带运行时。
  *
  * 产物：resources/node-runtime/node（POSIX）/ node.exe（Windows）
  * 已存在且版本达标则跳过；可用 NODE_VERSION 或命令行参数覆盖版本。
@@ -21,11 +21,11 @@ const target = path.join(root, 'resources', 'node-runtime')
 const exe = path.join(target, process.platform === 'win32' ? 'node.exe' : 'node')
 
 /** dsh 要求的下限；低于它就别用这份运行时 */
-const MIN = [22, 19, 0]
+const MIN = [24, 22, 3]
 
 const specified = process.argv[2] || process.env.NODE_VERSION
-// 默认 pin 到 v22 LTS（Jod）。dsh 只在运行期用，不参与编译，升小版本风险低
-const VERSION = specified || 'v22.23.3'
+// 默认 pin 到 v24（满足 dsh 0.3 的 ^24.22.3）。dsh 只在运行期用，不参与编译，升小版本风险低
+const VERSION = specified || 'v24.24.0'
 
 /** 解析现有产物的语义版本；不存在或跑不起来返回 null */
 function currentVersion() {
@@ -102,7 +102,7 @@ for (const mirror of mirrors) {
   }
 }
 if (!pkg) {
-  console.error('[prepare-node] 所有镜像均下载失败，可尝试: node scripts/prepare-node.mjs v22.23.3')
+  console.error('[prepare-node] 所有镜像均下载失败，可尝试: node scripts/prepare-node.mjs v24.24.0')
   process.exit(1)
 }
 

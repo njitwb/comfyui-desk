@@ -27,8 +27,8 @@ export function dshEntry(): string {
 }
 
 /**
- * 随包 Node 22 运行时。不能复用 Electron 自带的 Node：Electron 33 只有 20.18.3，
- * 而 dsh 要求 ^22.19 || >=24，低于要求时 dsh 会静默退出（退出码 0、无任何输出）。
+ * 随包 Node 24 运行时。不能复用 Electron 自带的 Node：Electron 33 只有 20.18.3，
+ * 而 dsh 0.3 要求 ^24.22.3 || >=26.13.1，低于要求时 dsh 会静默退出（退出码 0、无任何输出）。
  */
 export function nodeRuntime(): string {
   const name = process.platform === 'win32' ? 'node.exe' : 'node'
@@ -94,7 +94,7 @@ export function dshPluginInstalled(pkg: string): boolean {
  *
  * 技能不走第三方插件：dsh 自带 skill 能力（`skills/list` 远程方法 + 磁盘上的
  * SKILL.md 发现），画布侧直接读它即可。实测 `dsh-skills-manager@0.2.0` 的 peerDependencies
- * 要求 dsh 0.1.x，与随包的 0.2.0-rc.2 不兼容（安装会被 dsh 直接拒绝），故不纳入。
+ * 要求 dsh 0.1.x，与随包的 0.3.0-rc.1 不兼容（安装会被 dsh 直接拒绝），故不纳入。
  */
 const REQUIRED_DSH_PLUGINS = ['dshmarket']
 

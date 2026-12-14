@@ -61,8 +61,8 @@ export function messageText(message: unknown): string {
 /**
  * 判断 turn/end 的 reason 是否代表失败，并取出可读的错误信息。
  *
- * 实测（dsh 0.2.0-rc.2）：reason 是结构化对象 `{ kind, error? }`，**不是字符串** ——
- * kind 取值来自 TurnEndReasonMap：completed / aborted / blocked / error / max-tokens。
+ * 实测（dsh 0.3.0-rc.1）：reason 是结构化对象 `{ kind, error? }`，**不是字符串** ——
+ * kind 取值来自 TurnEndReasonMap：completed / aborted / blocked / error / max-tokens / interrupted / forked。
  * 只有 error 与 blocked 属于异常；aborted 是用户主动取消，不该报错。
  * 曾按字符串判断导致真实失败被判为正常，这里按真实形状实现。
  */

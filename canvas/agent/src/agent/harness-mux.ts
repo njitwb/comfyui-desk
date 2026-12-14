@@ -10,7 +10,7 @@ import { logger } from "../utils/logger.js";
  * `clientId`（每条 `$events` 流建立时下发）和 `eventId`（每个待决 waterfall 事件），
  * 这两个值只由 dsh 的 `/api/remote.mux` WebSocket 上的 `$events` 逻辑流给出。
  *
- * 协议（实测 + 源码确认，dsh 0.2.0-rc.2）：
+ * 协议（实测 + 源码确认，dsh 0.3.0-rc.1）：
  *   1) 连 `ws://127.0.0.1:<port>/api/remote.mux`，握手带会话 cookie（同 HTTP 那套）。
  *      dsh 的握手鉴权（isTrustedApiRequest）要求 Host 是 loopback，且**没有 Origin 头就放行**
  *      —— Node 客户端正好不发 Origin。
@@ -53,6 +53,21 @@ type MuxHooks = {
 
 /** 断线重连间隔（dsh 一般不会断，除非 dsh 重启） */
 const RECONNECT_DELAY_MS = 3000;
+
+/**
+ * 取审批的可读展示文案。
+ *
+ * 0.3 起 displayReason 是本地化对象 `{ en: string, [locale]: string }`（0.2 是纯字符串），
+ * 这里优先取中文、退回英文，同时兼容字符串形态。
+ */
+function displayReasonText(raw: unknown): string | undefined {
+    if (typeof raw === "string") return raw;
+    if (!raw || typeof raw !== "object") return undefined;
+    const map = raw as Record<string, unknown>;
+    const zh = typeof map.zh === "string" ? map.zh : "";
+    const en = typeof map.en === "string" ? map.en : "";
+    return zh || en || undefined;
+}
 
 export class HarnessApprovalMux {
     private socket: WebSocket | null = null;
@@ -160,7 +175,7 @@ export class HarnessApprovalMux {
             toolName: String(request.toolName || ""),
             callId: typeof request.callId === "string" ? request.callId : undefined,
             reason: typeof request.reason === "string" ? request.reason : undefined,
-            displayReason: typeof request.displayReason === "string" ? request.displayReason : undefined
+            displayReason: displayReasonText(request.displayReason)
         };
         this.pending.set(eventId, approval);
         this.hooks.onApproval(approval);

@@ -39,7 +39,7 @@ extraResources:
   - from: resources/packs
     to: packs
 
-# 便携 Node 22 运行时：DeepSeek Harness（dsh）要求 Node ^22.19 || >=24，
+# 便携 Node 24 运行时：DeepSeek Harness（dsh）要求 Node ^24.22.3 || >=26.13.1，
 # 而 Electron 33 自带的是 Node 20.18.3（用 ELECTRON_RUN_AS_NODE 跑 dsh 会静默退出）。
 # 只放可执行文件，不带 npm/pnpm，见 scripts/prepare-node.mjs。
   - from: resources/node-runtime

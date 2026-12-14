@@ -6,7 +6,7 @@ import type { HarnessEvent } from "./harness-mapping.js";
 /**
  * 与 DeepSeek Harness（dsh）Web 进程通信的客户端。
  *
- * 设计要点（均为实测确认，dsh 0.2.0-rc.2）：
+ * 设计要点（均为实测确认，dsh 0.3.0-rc.1）：
  *   1) 端点由主进程交接：dsh 启动时才把带一次性 token 的 URL 打到 stdout，token 只在主进程手上，
  *      主进程把它写进 DSH_ENDPOINT_FILE 指向的 JSON（{ url, token, port }），这里读取。
  *   2) 认证：GET <url> 返回 303 并下发会话 cookie（HttpOnly / SameSite=Strict），
@@ -204,9 +204,14 @@ export class HarnessRpc {
         await this.call("session/cancel", { request: { sessionId } });
     }
 
-    /** 当前可用模型目录（无参） */
+    /**
+     * 当前可用模型目录（无参）。
+     *
+     * 0.3 起从 session 命名空间迁到了 models 命名空间（升级指南 v0.2.3-alpha.3/models-remote：
+     * 旧的 remote.session.modelCatalog() 替换为 remote.models.catalog()）。
+     */
     async modelCatalog(): Promise<HarnessModelCatalog> {
-        return await this.call("session/modelCatalog", {});
+        return await this.call("models/catalog", {});
     }
 
     /** 列出该会话可见的技能（形参名 request） */
