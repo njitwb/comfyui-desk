@@ -1,7 +1,9 @@
 /**
  * 整合包 zip 读写：
- * - 读：先解析中央目录做安全检查（路径穿越 / 符号链接 / 大小上限），再用系统工具解压
- *   （Windows=PowerShell Expand-Archive；POSIX=unzip，缺失时回退 tar，复用安装器已验证的策略）。
+ * - 读：先解析中央目录做安全检查（路径穿越 / 符号链接 / 大小上限），store/deflate 条目
+ *   直接用 node:zlib 解压（跨平台行为一致，不依赖系统工具——Windows Expand-Archive 在
+ *   不同环境/镜像上表现不稳定，曾导致 CI 解压丢文件）；其他压缩方式回退系统工具
+ *   （Windows=PowerShell Expand-Archive；POSIX=unzip，缺失时回退 tar）。
  * - 写：node:zlib 手写 store/deflate 的 zip，支持文件流式写入（store + data descriptor），
  *   不引入新依赖；限制单文件 2GB / 总包 4GB，避免实现 zip64。
  */
@@ -51,8 +53,15 @@ interface ZipEntryInfo {
   flags: number
 }
 
+interface ZipEntryLocation extends ZipEntryInfo {
+  /** 压缩方式：0=store，8=deflate */
+  method: number
+  /** 本地文件头偏移（定位数据区） */
+  offset: number
+}
+
 /** 解析中央目录，只读元数据，不解压 */
-export function listZipEntries(zipPath: string): ZipEntryInfo[] {
+export function listZipEntries(zipPath: string): ZipEntryLocation[] {
   const fd = fs.openSync(zipPath, 'r')
   try {
     const stat = fs.fstatSync(fd)
@@ -76,11 +85,12 @@ export function listZipEntries(zipPath: string): ZipEntryInfo[] {
     if (count > ZIP_MAX_ENTRIES) throw new Error(t('m.pack.errTooManyEntries', { n: String(count) }))
     const cd = Buffer.alloc(cdSize)
     fs.readSync(fd, cd, 0, cdSize, cdOffset)
-    const entries: ZipEntryInfo[] = []
+    const entries: ZipEntryLocation[] = []
     let off = 0
     for (let i = 0; i < count; i++) {
       if (off + 46 > cd.length || cd.readUInt32LE(off) !== SIG_CENTRAL) throw new Error(t('m.pack.errBadZip'))
       const flags = cd.readUInt16LE(off + 8)
+      const method = cd.readUInt16LE(off + 10)
       const compressedSize = cd.readUInt32LE(off + 20)
       const size = cd.readUInt32LE(off + 24)
       const nameLen = cd.readUInt16LE(off + 28)
@@ -88,7 +98,7 @@ export function listZipEntries(zipPath: string): ZipEntryInfo[] {
       const commentLen = cd.readUInt16LE(off + 32)
       const externalAttr = cd.readUInt32LE(off + 38)
       const name = cd.subarray(off + 46, off + 46 + nameLen).toString(flags & 0x800 ? 'utf-8' : 'latin1')
-      entries.push({ name, size, compressedSize, externalAttr, flags })
+      entries.push({ name, size, compressedSize, externalAttr, flags, method, offset: cd.readUInt32LE(off + 42) })
       off += 46 + nameLen + extraLen + commentLen
     }
     return entries
@@ -105,6 +115,8 @@ export function validateZipEntries(entries: ZipEntryInfo[], zipPath: string): vo
     const name = e.name.replace(/\\/g, '/')
     if (!name || name.startsWith('/') || /^[a-zA-Z]:/.test(name)) throw new Error(t('m.pack.errUnsafeEntry', { name: e.name }))
     if (name.split('/').some(s => s === '..')) throw new Error(t('m.pack.errUnsafeEntry', { name: e.name }))
+    // Windows：拒绝 NTFS 数据流（evil.txt:stream）之类的冒号路径（Expand-Archive 同样拒绝）
+    if (isWin && name.includes(':')) throw new Error(t('m.pack.errUnsafeEntry', { name: e.name }))
     // 目录条目以 / 结尾
     if (!name.endsWith('/')) {
       if (seen.has(name)) throw new Error(t('m.pack.errDuplicateEntry', { name }))
@@ -118,11 +130,47 @@ export function validateZipEntries(entries: ZipEntryInfo[], zipPath: string): vo
   }
 }
 
+/**
+ * 用 node:zlib 解压 store/deflate 条目（条目已经过 validateZipEntries 的路径安全检查）。
+ * 数据区起点以本地文件头为准（其 name/extra 长度可能与中央目录不同）；
+ * 带 data descriptor 的条目以中央目录的 csize/usize 为准，描述符直接跳过。
+ */
+async function extractZipNode(entries: ZipEntryLocation[], zipPath: string, dest: string): Promise<void> {
+  const fd = fs.openSync(zipPath, 'r')
+  try {
+    for (const e of entries) {
+      const name = e.name.replace(/\\/g, '/')
+      const target = path.join(dest, ...name.split('/'))
+      if (name.endsWith('/')) {
+        fs.mkdirSync(target, { recursive: true })
+        continue
+      }
+      const local = Buffer.alloc(30)
+      fs.readSync(fd, local, 0, 30, e.offset)
+      if (local.readUInt32LE(0) !== SIG_LOCAL) throw new Error(t('m.pack.errBadZip'))
+      const dataStart = e.offset + 30 + local.readUInt16LE(26) + local.readUInt16LE(28)
+      const compressed = Buffer.alloc(e.compressedSize)
+      fs.readSync(fd, compressed, 0, e.compressedSize, dataStart)
+      const data = e.method === 8 ? zlib.inflateRawSync(compressed) : compressed
+      if (data.length !== e.size) throw new Error(t('m.pack.errBadZip'))
+      fs.mkdirSync(path.dirname(target), { recursive: true })
+      fs.writeFileSync(target, data)
+    }
+  } finally {
+    fs.closeSync(fd)
+  }
+}
+
 /** 解压 zip 到 dest（调用前会先做安全检查） */
 export async function extractZip(zipPath: string, dest: string): Promise<void> {
   const entries = listZipEntries(zipPath)
   validateZipEntries(entries, zipPath)
   fs.mkdirSync(dest, { recursive: true })
+  // store/deflate 覆盖了本工具写出的全部 zip；其他压缩方式才依赖系统工具
+  if (entries.every(e => e.name.endsWith('/') || e.method === 0 || e.method === 8)) {
+    await extractZipNode(entries, zipPath, dest)
+    return
+  }
   if (isWin) {
     const r = await run(
       'powershell',

@@ -5,7 +5,7 @@ import { mkTmpDir, rmTmpDir } from './helpers'
 import { createZip, extractZip, listZipEntries, validateZipEntries, walkFiles } from '../src/main/pack-zip'
 
 describe('pack-zip', () => {
-  it('写出 zip 后可被系统工具解压，内容一致', async () => {
+  it('写出 zip 后可被解压（store 与 deflate 条目），内容一致', async () => {
     const dir = mkTmpDir('pack-zip-')
     try {
       const src = path.join(dir, 'src')
