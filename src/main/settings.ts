@@ -41,6 +41,8 @@ export interface Settings {
   locale: Locale | ''
   /** 是否与 ComfyUI 内置主题双向联动 */
   syncComfyTheme: boolean
+  /** 与内嵌 DeepSeek Harness (dsh) 页面主题联动：随启动器明暗同步 ui-theme.preference */
+  syncDshTheme: boolean
   /** 运行日志保留的最大行数（超出自动丢弃最早的行，0/非法值回退默认 5000） */
   logMaxLines: number
   /** 是否随应用自动启动「无限画布」伴生服务（本地 Agent + MCP 连接器） */
@@ -76,6 +78,7 @@ const defaults: Settings = {
   theme: '',
   locale: '',
   syncComfyTheme: true,
+  syncDshTheme: true,
   logMaxLines: 5000,
   canvasAgentEnabled: true,
   canvasAgentPort: DEFAULT_CANVAS_AGENT_PORT,

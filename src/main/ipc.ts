@@ -12,6 +12,7 @@ import { comfy } from './process'
 import { canvasAgent, buildMcpConfig } from './agent-process'
 import { dsh } from './dsh-process'
 import { syncThemeToComfy, watchComfyTheme } from './comfy-theme'
+import { syncThemeToDsh, watchDshTheme, initDshGuestTracking, injectDshTheme } from './dsh-theme'
 import { installComfyUI, updateComfyUI, listComfyVersions, listTorchIndexes, listTorchVariants, installTorch, checkComfyUpdate } from './installer'
 import { scanModels, deleteModel, moveModel, modelCategories, listModelDir, createModelDir, searchOnlineModels, listOnlineModelFiles } from './models'
 import {
@@ -142,6 +143,11 @@ export function registerIpc(): void {
     if ((themed || s.syncComfyTheme === true) && saved.syncComfyTheme && saved.theme) {
       void syncThemeToComfy(saved.theme)
     }
+    // dsh 联动：写盘（下次启动生效）+ 注入运行中的内嵌页（即时生效，无需重载）
+    if ((themed || s.syncDshTheme === true) && saved.syncDshTheme && saved.theme) {
+      syncThemeToDsh(saved.theme)
+      injectDshTheme(saved.theme)
+    }
     void applyAgentSettings(before, saved)
     void applyDshSettings(before, saved)
     return saved
@@ -153,6 +159,15 @@ export function registerIpc(): void {
     nativeTheme.themeSource = theme
     send(IPC.themeChanged, theme)
   })
+  // dsh 反向联动：在 dsh 设置里改主题（写 cordis.patch.yml）→ 跟随切换启动器；
+  // 同样的相等守卫防回路（启动器主题变化写回同值时不重复触发）
+  watchDshTheme(theme => {
+    if (!loadSettings().syncDshTheme || loadSettings().theme === theme) return
+    saveSettings({ theme })
+    nativeTheme.themeSource = theme
+    send(IPC.themeChanged, theme)
+  })
+  initDshGuestTracking()
   ipcMain.handle(IPC.pickDir, async () => {
     const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] })
     return r.canceled ? null : r.filePaths[0]

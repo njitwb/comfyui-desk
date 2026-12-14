@@ -9,6 +9,7 @@ export default {
   'settings.appearance.theme.light': ['亮色', 'Light'],
   'settings.appearance.locale': ['界面语言', 'Interface language'],
   'settings.appearance.syncComfyTheme': ['与 ComfyUI 主题联动', 'Sync with ComfyUI theme'],
+  'settings.appearance.syncDshTheme': ['与 DeepSeek Harness 主题联动', 'Sync with DeepSeek Harness theme'],
   'settings.autosaveNote': ['改动自动保存，高级选项将在下次启动 ComfyUI 时生效', 'Changes are saved automatically; advanced options take effect the next time ComfyUI starts'],
 
   /** 启动参数卡片 */

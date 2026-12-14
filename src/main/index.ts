@@ -9,6 +9,7 @@ import { installGuestGuards } from './guest-guard'
 import { registerCanvasServer } from './canvas-server'
 import { resolveAppearance, saveSettings, loadSettings } from './settings'
 import { reconcileTheme } from './comfy-theme'
+import { reconcileDshTheme, syncThemeToDsh } from './dsh-theme'
 import { setMainLocale, t } from './i18n'
 import type { Theme } from '../shared/appearance'
 
@@ -44,11 +45,13 @@ if (!gotLock) {
   void app.whenReady().then(() => {
     // 主题与语言：首次启动按系统补齐并落盘，之后以用户选择为准
     const { theme: savedTheme, locale } = resolveAppearance()
-    const theme = reconcileTheme(savedTheme)
+    const theme = reconcileDshTheme(reconcileTheme(savedTheme))
     if (theme !== savedTheme) saveSettings({ theme })
     currentTheme = theme
     nativeTheme.themeSource = theme
     setMainLocale(locale)
+    // dsh 联动：把启动器主题写进 dsh 设置（dsh.start() 异步进行，落盘赶在其读取 patch 之前）
+    if (loadSettings().syncDshTheme) syncThemeToDsh(theme)
 
     // 日志页只展示本次启动内容，历史在日志文件中存档
     comfy.pushLog('sys', t('app.logStartup', { version: app.getVersion() }))

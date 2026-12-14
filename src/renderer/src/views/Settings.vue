@@ -455,6 +455,10 @@ async function copyMcpConfig(): Promise<void> {
         <input id="syncComfyTheme" v-model="(s.syncComfyTheme as boolean)" type="checkbox" />
         <label for="syncComfyTheme" style="margin: 0">{{ t('settings.appearance.syncComfyTheme') }}</label>
       </div>
+      <div class="field row" style="gap: 6px; align-items: center; margin-top: 8px">
+        <input id="syncDshTheme" v-model="(s.syncDshTheme as boolean)" type="checkbox" />
+        <label for="syncDshTheme" style="margin: 0">{{ t('settings.appearance.syncDshTheme') }}</label>
+      </div>
     </div>
 
     <div class="card">
