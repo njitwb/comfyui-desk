@@ -3,7 +3,7 @@
   "id": "infinite-canvas",
   "name": "无限画布 · 全能力整合包",
   "version": "1.0.0",
-  "createdAt": "2026-11-16T13:45:04.901Z",
+  "createdAt": "2026-12-14T06:38:17.062Z",
   "author": "ComfyUI Desk",
   "description": "无限画布内置 8 大能力矩阵的一键还原包：工作流、自定义节点、Python 依赖与模型清单。大模型走云端下载，只有无法下载的小文件才随包分发。",
   "requirements": {
@@ -459,8 +459,8 @@
     },
     {
       "id": "video-omni",
-      "name": "全能参考视频（5 规格）",
-      "description": "MiniMax H3 全能参考：FP8 20步/4步PDMD + INT8 4步PDMD/6步Pika/6步SelfLift",
+      "name": "全能参考视频（3 规格）",
+      "description": "MiniMax H3 全能参考：FP8 4步PDMD + INT8 6步Pika/6步SelfLift",
       "defaultSelected": true,
       "nodes": [
         {
@@ -609,26 +609,20 @@
           ]
         },
         {
-          "filename": "minimax_h3_ref2va_int8_convrot.safetensors",
+          "filename": "Minimax-h3_Singularity_ref2va_v1.3_int8.safetensors",
           "category": "diffusion_models",
-          "size": 20970379616,
+          "size": 34004507622,
           "sources": [
             {
               "type": "hf",
-              "repo": "Comfy-Org/MiniMax-H3",
-              "file": "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-              "revision": "main"
-            },
-            {
-              "type": "hf",
-              "repo": "Comfy-Org/MiniMax-H3",
-              "file": "diffusion_models/minimax_h3_ref2va_int8_convrot.safetensors",
+              "repo": "WarmBloodAban/Minimax-h3_Singularity",
+              "file": "Minimax-h3_Singularity_ref2va_v1.3_int8.safetensors",
               "revision": "main"
             },
             {
               "type": "search",
               "source": "hf",
-              "query": "minimax_h3_ref2va_int8_convrot"
+              "query": "Minimax-h3_Singularity_ref2va_v1.3_int8"
             },
             {
               "type": "manual"
@@ -650,27 +644,6 @@
               "type": "search",
               "source": "hf",
               "query": "pika_h3_flex_ref2va_v1_bf16"
-            },
-            {
-              "type": "manual"
-            }
-          ]
-        },
-        {
-          "filename": "Minimax-h3_Singularity_ref2va_v1.3_int8.safetensors",
-          "category": "diffusion_models",
-          "size": 34004507622,
-          "sources": [
-            {
-              "type": "hf",
-              "repo": "WarmBloodAban/Minimax-h3_Singularity",
-              "file": "Minimax-h3_Singularity_ref2va_v1.3_int8.safetensors",
-              "revision": "main"
-            },
-            {
-              "type": "search",
-              "source": "hf",
-              "query": "Minimax-h3_Singularity_ref2va_v1.3_int8"
             },
             {
               "type": "manual"
@@ -733,11 +706,6 @@
           "file": "payload/workflows/video-omni/minimax_h3_ref2v_4step_pdmd_workflow.json"
         },
         {
-          "name": "minimax h3 ref2v int8 convrot 4step pdmd",
-          "format": "ui",
-          "file": "payload/workflows/video-omni/minimax_h3_ref2v_int8_convrot_4step_pdmd_workflow.json"
-        },
-        {
           "name": "minimax h3 ref2v",
           "format": "ui",
           "file": "payload/workflows/video-omni/minimax_h3_ref2v_workflow.json"
@@ -756,8 +724,8 @@
     },
     {
       "id": "video-frame",
-      "name": "首尾帧视频（5 规格）",
-      "description": "MiniMax H3 首尾帧插值：FP8 20步/4步PDMD + INT8 4步PDMD/6步Pika/6步SelfLift",
+      "name": "首尾帧视频（3 规格）",
+      "description": "MiniMax H3 首尾帧插值：FP8 4步PDMD + INT8 6步Pika/6步SelfLift",
       "defaultSelected": true,
       "nodes": [
         {
@@ -1020,11 +988,6 @@
           "file": "payload/workflows/video-frame/minimax_h3_fl2va_fp8_4step_pdmd_workflow.json"
         },
         {
-          "name": "minimax h3 fl2va int8 convrot 4step pdmd",
-          "format": "ui",
-          "file": "payload/workflows/video-frame/minimax_h3_fl2va_int8_convrot_4step_pdmd_workflow.json"
-        },
-        {
           "name": "minimax h3 fl2va int8 convrot 6step pika",
           "format": "ui",
           "file": "payload/workflows/video-frame/minimax_h3_fl2va_int8_convrot_6step_pika_workflow.json"
@@ -1228,20 +1191,26 @@
           ]
         },
         {
-          "filename": "minimax_h3_ref2va_pruned_fp8_scaled.safetensors",
+          "filename": "minimax_h3_ref2va_int8_convrot.safetensors",
           "category": "diffusion_models",
-          "size": 20958205608,
+          "size": 20970379616,
           "sources": [
             {
               "type": "hf",
               "repo": "Comfy-Org/MiniMax-H3",
-              "file": "diffusion_models/minimax_h3_ref2va_pruned_fp8_scaled.safetensors",
+              "file": "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+              "revision": "main"
+            },
+            {
+              "type": "hf",
+              "repo": "Comfy-Org/MiniMax-H3",
+              "file": "diffusion_models/minimax_h3_ref2va_int8_convrot.safetensors",
               "revision": "main"
             },
             {
               "type": "search",
               "source": "hf",
-              "query": "minimax_h3_ref2va_pruned_fp8_scaled"
+              "query": "minimax_h3_ref2va_int8_convrot"
             },
             {
               "type": "manual"

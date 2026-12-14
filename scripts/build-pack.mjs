@@ -39,7 +39,7 @@ const COMPONENTS = [
     name: '图像基础（T2I / I2I / 局部编辑）',
     description: 'Z-Image-Turbo、Qwen-Image-2.1、Flux2.Dev 与 Qwen 局部重绘',
     defaultSelected: true,
-    api: ['t2i_z_image_turbo_api.json', 'i2i_flux2_dev_api.json', 'qwen_image_21_api.json', 'inpaint_qwen_image_api.json'],
+    api: ['t2i_z_image_turbo_api.json', 'tools/i2i_flux2_dev_api.json', 'qwen_image_21_api.json', 'inpaint_qwen_image_api.json'],
     ui: [
       'z_image_turbo_workflow.json',
       'flux2_dev_i2i_workflow.json',
@@ -58,19 +58,16 @@ const COMPONENTS = [
   },
   {
     id: 'video-omni',
-    name: '全能参考视频（5 规格）',
-    description: 'MiniMax H3 全能参考：FP8 20步/4步PDMD + INT8 4步PDMD/6步Pika/6步SelfLift',
+    name: '全能参考视频（3 规格）',
+    description: 'MiniMax H3 全能参考：FP8 4步PDMD + INT8 6步Pika/6步SelfLift',
     defaultSelected: true,
     api: [
-      'video_minimax_h3_omni_fp8_20step_api.json',
       'video_minimax_h3_omni_fp8_4step_pdmd_api.json',
-      'video_minimax_h3_omni_int8_4step_pdmd_api.json',
       'video_minimax_h3_omni_int8_6step_pika_api.json',
       'video_minimax_h3_omni_int8_6step_selflift_api.json'
     ],
     ui: [
       'minimax_h3_ref2v_4step_pdmd_workflow.json',
-      'minimax_h3_ref2v_int8_convrot_4step_pdmd_workflow.json',
       'minimax_h3_ref2v_workflow.json',
       'minimax_h3_ref2va_workflow.json',
       'minimax_H3_i2v&t2v_workflow.json'
@@ -80,19 +77,16 @@ const COMPONENTS = [
   },
   {
     id: 'video-frame',
-    name: '首尾帧视频（5 规格）',
-    description: 'MiniMax H3 首尾帧插值：FP8 20步/4步PDMD + INT8 4步PDMD/6步Pika/6步SelfLift',
+    name: '首尾帧视频（3 规格）',
+    description: 'MiniMax H3 首尾帧插值：FP8 4步PDMD + INT8 6步Pika/6步SelfLift',
     defaultSelected: true,
     api: [
-      'video_minimax_h3_frame_fp8_20step_api.json',
       'video_minimax_h3_frame_fp8_4step_pdmd_api.json',
-      'video_minimax_h3_frame_int8_4step_pdmd_api.json',
       'video_minimax_h3_frame_int8_6step_pika_api.json',
       'video_minimax_h3_frame_int8_6step_selflift_api.json'
     ],
     ui: [
       'minimax_h3_fl2va_fp8_4step_pdmd_workflow.json',
-      'minimax_h3_fl2va_int8_convrot_4step_pdmd_workflow.json',
       'minimax_h3_fl2va_int8_convrot_6step_pika_workflow.json',
       'minimax_h3_fl2va_workflow.json'
     ]
@@ -110,7 +104,7 @@ const COMPONENTS = [
     name: 'H3 人脸精修',
     description: 'YOLO 时序追踪裁剪 + 音频锁 + 逐帧去噪 + 无缝缝合',
     defaultSelected: true,
-    api: ['video_h3_face_refine_api.json'],
+    api: ['tools/video_h3_face_refine_api.json'],
     ui: ['H3_Face_Refine_Auto_Select_workflow.json'],
     extraModels: [
       { filename: 'person_yolov8m-seg.pt', category: 'ultralytics/segm' },
@@ -122,7 +116,7 @@ const COMPONENTS = [
     name: 'ReShot 深度视频',
     description: '单目视频时序连续深度估计（ReShot / Video Depth Anything）',
     defaultSelected: true,
-    api: ['video_depth_reshot_api.json'],
+    api: ['tools/video_depth_reshot_api.json'],
     ui: []
   }
 ]
