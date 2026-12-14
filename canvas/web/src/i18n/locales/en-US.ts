@@ -1204,7 +1204,6 @@ export default {
         "image": "Image Studio",
         "video": "Video Studio",
         "workflows": "Workflows",
-        "community": "Community",
         "prompts": "Prompt Library",
         "assets": "My Assets",
         "config": "Settings"
@@ -1221,10 +1220,7 @@ export default {
         "switchLanguage": "Switch to {{language}}",
         "shortcuts": "Keyboard shortcuts",
         "lightTheme": "Switch to light theme",
-        "darkTheme": "Switch to dark theme",
-        "credit": "Open Source",
-        "creditRepo": "ZhuYichuan/infinite-canvas",
-        "pricing": "Cloud Mirror Free Trial"
+        "darkTheme": "Switch to dark theme"
     },
     "home": {
         "heroTitle": "ComfyUI Infinite Canvas",
@@ -2260,147 +2256,6 @@ export default {
         "importSuccess": "Successfully imported {{name}}",
         "parseJsonFailed": "Failed to parse JSON file"
     },
-    "pricingPage": {
-        "badge": "No expensive GPU needed, run top ComfyUI workflows for pennies",
-        "heroTitlePrefix": "Choose the Best ",
-        "heroTitleHighlight": "AI Productivity Deployment Solution",
-        "quote1": "Spend time on inspiration and creation",
-        "quote2": "not wasting energy struggling with tools",
-        "sub1": "Say goodbye to terminal error logs and tedious configurations",
-        "sub2": "Laptops and Macs can harness 24GB top-tier GPU compute",
-        "sub3": "An out-of-the-box solution tailored for creators, design teams, and studios",
-        "gpuCostTitle": "Transparent & Affordable GPU Compute",
-        "gpuCostDesc": "Mainstream GPUs (RTX 3090/4070 24G) only ¥1~2/hr; Flagships (4090/5090) ~¥3~5/hr; Server GPUs (RTX PRO 6000) ~¥6~8/hr",
-        "plans": {
-            "free": {
-                "tag": "Zero Barrier",
-                "name": "Free Trial",
-                "price": "¥0",
-                "period": "/ Forever Free",
-                "desc": "Deploy self-hosted or use public images following the official deployment guide.",
-                "btn": "Try for Free",
-                "features": [
-                    "Full open-source Infinite Canvas frontend features",
-                    "Direct connection to native ComfyUI (port 8188)",
-                    "5 official basic workflow configuration files",
-                    "Requires manual environment setup and dependency resolution",
-                    "No pre-installed heavy model weight packages",
-                    "Community support via GitHub Issues"
-                ]
-            },
-            "creator": {
-                "tag": "Recommended · Most Popular",
-                "name": "Creator Service Pack",
-                "price": "¥119",
-                "period": "/ One-time Purchase",
-                "desc": "Pre-installed with curated models and omni video environments, saving dozens of hours.",
-                "btn": "Get Creator Pack",
-                "features": [
-                    "Includes all Free edition features and workflows",
-                    "Dedicated cloud ready-to-use mirror (instant setup)",
-                    "Pre-installed 100GB+ curated Diffusion & Omni Video models",
-                    "Full Omni Video & Face Refine workflow presets",
-                    "Exclusive video guides and troubleshooting tips",
-                    "WeChat creator community with author support"
-                ]
-            },
-            "vip": {
-                "tag": "Dedicated Mentorship · VIP",
-                "name": "1-on-1 Author Deployment",
-                "price": "¥399",
-                "period": "/ Dedicated Remote",
-                "desc": "Remote assistance by core author to customize workflows and environment for your needs.",
-                "btn": "Book 1-on-1 Deployment",
-                "features": [
-                    "Includes all Creator Service Pack assets and benefits",
-                    "1-on-1 remote desktop setup and diagnosis by author",
-                    "Hardware and VRAM optimization tailored to your PC/cloud",
-                    "Customized private business workflows & prompt nodes",
-                    "Priority access to experimental features and workflows",
-                    "30 days 1-on-1 WeChat Q&A and maintenance support"
-                ]
-            }
-        },
-        "matrix": {
-            "title": "Comprehensive Feature Comparison",
-            "subtitle": "Transparent and clear, maximizing your investment value",
-            "colDim": "Dimensions",
-            "colFree": "Free Trial",
-            "colCreator": "Creator Pack (¥119)",
-            "colVip": "1-on-1 Deployment (¥399)",
-            "rows": [
-                {
-                    "dim": "Hardware Requirements",
-                    "free": "Requires dedicated high-spec PC or cloud compute",
-                    "creator": "Any laptop or Mac (paired with pay-as-you-go cloud compute)",
-                    "vip": "Any machine (author tunes and optimizes for your hardware)"
-                },
-                {
-                    "dim": "Installation & Debugging",
-                    "free": "Requires Python/Git knowledge and manual troubleshooting",
-                    "creator": "Zero barrier out-of-the-box, all dependencies resolved",
-                    "vip": "Completely hands-free, author sets up and delivers everything"
-                },
-                {
-                    "dim": "Pre-installed Models",
-                    "free": "Requires manual download of dozens of GBs from HF/Civitai",
-                    "creator": "100GB+ top-tier models pre-installed (FLUX, Omni Video)",
-                    "vip": "Full pre-installed models plus custom model downloads"
-                },
-                {
-                    "dim": "Workflow Completeness",
-                    "free": "Basic workflows (requires manual node adjustments)",
-                    "creator": "Omni video + Face Refine + Depth Video full presets",
-                    "vip": "Full presets + 1 tailored custom business workflow"
-                },
-                {
-                    "dim": "Support & Maintenance",
-                    "free": "GitHub Issues async discussions only",
-                    "creator": "Exclusive WeChat group with core author and peers",
-                    "vip": "Direct 1-on-1 WeChat communication with author for 30 days"
-                },
-                {
-                    "dim": "Target Audience",
-                    "free": "Geek developers with strong technical background",
-                    "creator": "Designers, creators, e-commerce & ad video professionals",
-                    "vip": "Design studios, enterprise teams, commercial creators"
-                }
-            ]
-        },
-        "faq": {
-            "title": "Frequently Asked Questions",
-            "items": [
-                {
-                    "q": "Can I use this if my computer has low specs (integrated graphics or Mac)?",
-                    "a": "Absolutely! With the cloud compute solution, your browser connects directly to a 24GB top-tier GPU (like RTX 3090/4090). Heavy inference and rendering happen in the cloud within seconds, while your local machine runs smooth, cool, and quiet."
-                },
-                {
-                    "q": "Are there recurring fees after purchasing the Creator Service Pack?",
-                    "a": "The service pack is a one-time purchase with permanent access to images and updates. Cloud GPU compute is billed by usage seconds by compute providers (typically pennies per image, ¥1~2/hour), pay only for what you use."
-                },
-                {
-                    "q": "How does 1-on-1 Author Deployment work? What do I need to prepare?",
-                    "a": "Add the author on WeChat after purchase and schedule a time. Via secure remote desktop software (ToDesk / AnyDesk), the author configures ComfyUI, plugins, models, and tests all workflows until complete delivery."
-                },
-                {
-                    "q": "I already have a high-end local PC (e.g. 3090/4090). Is the pack useful for me?",
-                    "a": "Very useful! The pack includes all curated workflow JSONs, prompt presets, and troubleshooting guides, saving dozens of hours of plugin conflict resolution and trial-and-error."
-                }
-            ]
-        },
-        "contactModal": {
-            "wechatTab": "WeChat Consultation",
-            "douyinTab": "Douyin Official Tutorials",
-            "wechatTitle": "Scan WeChat QR Code for Consultation & Purchase",
-            "douyinTitle": "Scan Douyin QR Code for Official Tutorials",
-            "copyWechat": "Copy WeChat ID",
-            "copied": "WeChat ID Copied",
-            "wechatTip": "Please add note: [{{plan}}] for fastest approval!",
-            "douyinTip": "Follow Douyin [@同学你好] for hands-on ComfyUI demos and tips!",
-            "wechatAccount": "WeChat: {{id}}",
-            "douyinAccount": "Douyin: {{id}}"
-        }
-    },
     "guidePage": {
         "title": "ComfyUI Deployment Guide & Ecosystem Dependencies",
         "subtitle": "Customized local & cloud ComfyUI runtime guide and core workflow package for infinite-canvas",
@@ -2440,51 +2295,5 @@ export default {
         "faqSection": {
             "title": "Common Issues & Troubleshooting"
         }
-    },
-    "community": {
-        "title": "AI & Canvas Community",
-        "subtitle": "Discover and share ComfyUI canvas templates, standardized workflows, and LLM/AI knowledge",
-        "enterStudio": "Open Workflow Adaptation Studio",
-        "studioTitle": "Workflow Adaptation Studio",
-        "studioSubtitle": "Import any native ComfyUI workflow or generated image, auto-detect modality, diagnose topology, reassign slots interactively, and integrate directly into Infinite Canvas",
-        "backToCommunity": "Back to Community",
-        "uploadPrompt": "Drag & drop ComfyUI workflow JSON or generated image (PNG/WebP) here, or click to browse",
-        "uploadHelp": "Supports ComfyUI API format, UI graph format with nodes/links, and original images with embedded workflow metadata",
-        "trySample": "Try Official Built-in Workflows",
-        "inspectInStudio": "Inspect in Studio",
-        "analysisResult": "Topology Diagnosis & Modality Analysis",
-        "detectedModality": "Detected Modality",
-        "confidence": "Confidence",
-        "flowGraphTitle": "Workflow Graph & Slot Annotations",
-        "flowGraphDesc": "Colored badges indicate reserved canvas slots; click any node to override its slot assignment",
-        "saveToCanvas": "Save to My Canvas",
-        "saveSuccess": "Workflow successfully saved to your local canvas and channel configurations!",
-        "openCanvas": "Open My Canvas",
-        "goToWorkflows": "View in Workflows",
-        "downloadJson": "Export Normalized Workflow (JSON)",
-        "exportBundle": "Export Community Package (ZIP)",
-        "slotOverrideTitle": "Assign Canvas Slot Role",
-        "slotOverrideDesc": "Assign a reserved slot for canvas connections and parameter bindings:",
-        "slotPrompt": "Positive Prompt (prompt)",
-        "slotNegative": "Negative Prompt (negative_prompt)",
-        "slotSeed": "Sampling Seed (seed)",
-        "slotFirstFrame": "Video First Frame (first_frame)",
-        "slotLastFrame": "Video Last Frame (last_frame)",
-        "slotRefImage": "Reference Image (ref_image_01)",
-        "slotOutputImage": "Final Output Image (output_image)",
-        "slotOutputVideo": "Final Output Video (output_video)",
-        "slotClear": "Clear Custom Slot",
-        "workflowMeta": "Workflow Metadata",
-        "workflowName": "Workflow Name",
-        "workflowAuthor": "Creator / Author",
-        "workflowDesc": "Description",
-        "workflowTags": "Tags (comma-separated)",
-        "installToCanvas": "Install to Canvas",
-        "installed": "Installed",
-        "author": "Author",
-        "minVram": "VRAM Req",
-        "filterAll": "All Modalities",
-        "searchPlaceholder": "Search workflow name, author, or tags...",
-        "imageMissingMetadata": "No embedded ComfyUI workflow metadata detected in this image. Please upload an original PNG/WebP exported from ComfyUI or import a JSON file."
     }
 };

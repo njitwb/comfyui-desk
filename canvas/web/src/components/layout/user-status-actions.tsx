@@ -1,11 +1,10 @@
 import type { CSSProperties } from "react";
 import { Tooltip } from "antd";
-import { BookOpen, Keyboard, Puzzle, Settings2, Sparkles } from "lucide-react";
+import { BookOpen, Keyboard, Puzzle, Settings2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
-import { DOCS_URL, REPO_URL } from "@/constant/env";
 import { changeAppLocale, type AppLocale } from "@/i18n";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { notifyDeskAppearance } from "@/lib/desk-bridge";
@@ -41,9 +40,6 @@ export function UserStatusActions({ showConfig = true, variant = "default", onOp
             <Link to="/guide" className={naturalIconClass} style={iconStyle} aria-label={t("topNav.guide")} title={t("topNav.guide")}>
                 <BookOpen className="size-4" />
             </Link>
-            <Link to="/pricing" className={naturalIconClass} style={iconStyle} aria-label="限时云端镜像0元体验" title="限时云端镜像0元体验">
-                <Sparkles className="size-4 text-amber-500" />
-            </Link>
             {showConfig ? (
                 <button type="button" className={naturalIconClass} style={iconStyle} onClick={() => openConfigDialog(false)} aria-label={t("navigation.config")} title={t("navigation.config")}>
                     <Settings2 className="size-4" />
@@ -55,15 +51,6 @@ export function UserStatusActions({ showConfig = true, variant = "default", onOp
                 </button>
             </Tooltip>
             <AnimatedThemeToggler theme={theme} onThemeChange={(v) => { setTheme(v); notifyDeskAppearance({ theme: v }); }} className={naturalIconClass} style={iconStyle} aria-label={t(theme === "dark" ? "topNav.lightTheme" : "topNav.darkTheme")} title={t(theme === "dark" ? "topNav.lightTheme" : "topNav.darkTheme")} />
-            <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden text-xs text-stone-500 transition-colors hover:text-stone-950 dark:text-stone-400 dark:hover:text-white md:inline"
-                style={iconStyle}
-            >
-                {t("topNav.credit")} <span className="underline decoration-dotted underline-offset-2">{t("topNav.creditRepo")}</span>
-            </a>
             {onOpenShortcuts ? (
                 <button type="button" className={naturalIconClass} style={iconStyle} onClick={onOpenShortcuts} aria-label={t("topNav.shortcuts")} title={t("topNav.shortcuts")}>
                     <Keyboard className="size-4" />

@@ -1204,7 +1204,6 @@ export default {
         "image": "生图工作台",
         "video": "视频创作台",
         "workflows": "工作流管理",
-        "community": "开源社区",
         "prompts": "提示词库",
         "assets": "我的资产",
         "config": "配置"
@@ -1221,10 +1220,7 @@ export default {
         "switchLanguage": "切换到 {{language}}",
         "shortcuts": "快捷键",
         "lightTheme": "切换到浅色主题",
-        "darkTheme": "切换到深色主题",
-        "credit": "开源地址",
-        "creditRepo": "ZhuYichuan/infinite-canvas",
-        "pricing": "限时云端镜像0元体验"
+        "darkTheme": "切换到深色主题"
     },
     "home": {
         "heroTitle": "ComfyUI 无限画布",
@@ -2260,147 +2256,6 @@ export default {
         "importSuccess": "成功导入 {{name}}",
         "parseJsonFailed": "JSON 文件解析失败"
     },
-    "pricingPage": {
-        "badge": "无需万元显卡，几块钱跑通 ComfyUI 顶级工作流",
-        "heroTitlePrefix": "选择最适合您的 ",
-        "heroTitleHighlight": "AI 生产力部署方案",
-        "quote1": "把时间留给灵感与创作",
-        "quote2": "别把精力浪费在折腾工具上",
-        "sub1": "告别环境报错红字与漫长配置",
-        "sub2": "轻薄本 / Mac 亦可享受 24G 顶级显卡算力",
-        "sub3": "为个人创作者、设计团队与工作室量身打造的开箱即用方案",
-        "gpuCostTitle": "真实 GPU 算力实报实销：极其实惠",
-        "gpuCostDesc": "主流卡（RTX 3090/4070 24G）仅仅 ¥1~2 /小时；旗舰卡（4090/5090）约 ¥3~5 /小时；服务器级显卡（RTX PRO 6000）约 ¥6~8 /小时",
-        "plans": {
-            "free": {
-                "tag": "零门槛尝鲜",
-                "name": "0元极速体验",
-                "price": "¥0",
-                "period": "/ 永久免费",
-                "desc": "按官方部署指南一键自建或使用公共镜像，快速上手基础工作流。",
-                "btn": "立即免费体验",
-                "features": [
-                    "无限画布前端完整开源功能",
-                    "支持直连原生 ComfyUI (8188 端口)",
-                    "官方 5 大基础工作流配置文件",
-                    "需自行配置环境与解决模型依赖",
-                    "无预装超大显存模型包",
-                    "依靠开源社区 Issue 交流"
-                ]
-            },
-            "creator": {
-                "tag": "强烈推荐 · 最受欢迎",
-                "name": "创作者服务包",
-                "price": "¥119",
-                "period": "/ 一次性买断",
-                "desc": "预装全套精选大模型与全能参考视频专属环境，省去数十小时下载与排错。",
-                "btn": "获取创作者服务包",
-                "features": [
-                    "包含免费版全部功能与工作流",
-                    "专属云端免配置镜像（开箱即用）",
-                    "预装 100G+ 精选 Diffusion 与全能视频模型",
-                    "全套全能参考视频与人脸精修工作流配置",
-                    "专属使用教程与避坑视频指南",
-                    "微信创作者社群与专属答疑服务"
-                ]
-            },
-            "vip": {
-                "tag": "深度陪跑 · 专业保障",
-                "name": "1对1作者专属部署",
-                "price": "¥399",
-                "period": "/ 专属远程",
-                "desc": "核心作者亲自远程协助，按你的硬件与业务场景量身定制工作流与部署方案。",
-                "btn": "预约作者 1对1 部署",
-                "features": [
-                    "包含创作者服务包全部权益与资产",
-                    "作者亲自 1 对 1 远程桌面环境诊断与搭建",
-                    "根据你的硬件/云端算力做显存极致优化",
-                    "定制私有业务工作流与批量提示词节点",
-                    "优先体验后续实验性功能与工作流更新",
-                    "30 天微信 1 对 1 随时答疑与维护保障"
-                ]
-            }
-        },
-        "matrix": {
-            "title": "全维度方案横向对比",
-            "subtitle": "清晰透明，每一分投入都物超所值",
-            "colDim": "对比维度",
-            "colFree": "0元极速体验",
-            "colCreator": "创作者服务包（¥119）",
-            "colVip": "1对1作者专属部署（¥399）",
-            "rows": [
-                {
-                    "dim": "硬件与算力要求",
-                    "free": "需自备高性能电脑或自建云端算力",
-                    "creator": "轻薄本/Mac 均可（配合按需计费云端算力）",
-                    "vip": "任何电脑（作者按需为你调优至最佳状态）"
-                },
-                {
-                    "dim": "安装与排错成本",
-                    "free": "需具备 Python/Git 基础，自行排查环境红字",
-                    "creator": "0 门槛开箱即用，已解决全部报错与依赖冲突",
-                    "vip": "全程无需动手，作者亲自远程调通并交付"
-                },
-                {
-                    "dim": "模型与预装权重",
-                    "free": "需自行从 HuggingFace/Civitai 漫长下载数十 GB",
-                    "creator": "已预装 100G+ 顶级模型（FLUX/全能视频/人脸模型）",
-                    "vip": "预装完整模型，并可按需代下专属定制模型"
-                },
-                {
-                    "dim": "工作流完整度",
-                    "free": "基础工作流（需手动调整节点连接与参数）",
-                    "creator": "全能参考视频 + 人脸精修 + 深度视频等全量顶配流",
-                    "vip": "全量顶配流 + 为你定制 1 款专属业务工作流"
-                },
-                {
-                    "dim": "答疑与支持保障",
-                    "free": "仅限 GitHub Issue 异步讨论",
-                    "creator": "加入专属微信创作者群，核心作者与资深同好答疑",
-                    "vip": "作者专属 1 对 1 微信实时沟通，30 天保驾护航"
-                },
-                {
-                    "dim": "适合人群",
-                    "free": "有深厚技术基础、热爱折腾代码的极客开发者",
-                    "creator": "独立设计师、自媒体创作者、电商/广告视频从业者",
-                    "vip": "设计工作室、企业团队、希望最快出商业成片的创作者"
-                }
-            ]
-        },
-        "faq": {
-            "title": "常见问题解答",
-            "items": [
-                {
-                    "q": "我的电脑配置很低（甚至是核显轻薄本或老款 Mac），能用吗？",
-                    "a": "完全可以！借助云端算力方案，浏览器直连云端 24G 顶级 GPU（如 RTX 3090/4090），所有复杂的模型推理与视频渲染都在云端秒级完成，本地只需一台能打开网页的设备即可，流畅不卡顿且不发烫。"
-                },
-                {
-                    "q": "购买创作者服务包后，后续还会产生费用吗？",
-                    "a": "服务包为一次性买断，永久享受专属镜像与持续维护更新。运行工作流时产生的云端 GPU 算力由算力提供商实报实销（按使用时长秒级计费，通常跑一张图仅几分钱，一小时仅 1~2 元），用多少充多少，极其实惠且完全可控。"
-                },
-                {
-                    "q": "1对1 作者专属部署是如何进行的？需要我做什么准备？",
-                    "a": "购买后添加作者专属微信，约定合适的时间。使用安全远程协助软件（如 ToDesk / 向日葵），作者直接为你排查环境、配置 ComfyUI、下载必备插件与模型、调试全套工作流，直到全部跑通交付。你只需准备好电脑和网络即可。"
-                },
-                {
-                    "q": "我已经有本地高配电脑（如 3090/4090），服务包对我有用吗？",
-                    "a": "非常有价值！服务包内不仅提供云端镜像，还提供全套整理好的专属工作流 JSON、提示词预设包与避坑指南，能帮你省去寻找各插件版本兼容、手动连线调试的几十个小时宝贵时间。"
-                }
-            ]
-        },
-        "contactModal": {
-            "wechatTab": "微信咨询与购买",
-            "douyinTab": "抖音官方教程",
-            "wechatTitle": "微信扫码咨询与购买",
-            "douyinTitle": "抖音扫码关注官方教程",
-            "copyWechat": "复制微信号",
-            "copied": "已复制微信号",
-            "wechatTip": "添加时请备注：【{{plan}}】，极速优先通过！",
-            "douyinTip": "关注抖音【同学你好】，获取第一手 ComfyUI 视频实操演示与最新大模型避坑技巧！",
-            "wechatAccount": "微信号：{{id}}",
-            "douyinAccount": "抖音号：{{id}}"
-        }
-    },
     "guidePage": {
         "title": "ComfyUI 部署手册与生态依赖",
         "subtitle": "为 infinite-canvas 深度定制的本地 / 云端 ComfyUI 运行环境指南与核心工作流资产包",
@@ -2440,51 +2295,5 @@ export default {
         "faqSection": {
             "title": "常见报错与避坑指南"
         }
-    },
-    "community": {
-        "title": "AI 与画布社区",
-        "subtitle": "探索与分享 ComfyUI 画布模板、标准化工作流以及大语言模型与 AI 前沿知识",
-        "enterStudio": "进入工作流适配工坊",
-        "studioTitle": "工作流适配工坊",
-        "studioSubtitle": "导入任意 ComfyUI 原生工作流或生成图，自动识别模态、诊断拓扑、可视化重映射插槽，并一键接入无限画布",
-        "backToCommunity": "返回社区",
-        "uploadPrompt": "拖拽 ComfyUI 工作流 JSON 或生成图（PNG/WebP）到此处，或点击浏览上传",
-        "uploadHelp": "支持 ComfyUI API 格式、带 nodes/links 的 UI 流程图格式、以及包含工作流元数据的生成原图",
-        "trySample": "体验系统官方内置工作流",
-        "inspectInStudio": "在工坊中审查",
-        "analysisResult": "拓扑诊断与模态分析",
-        "detectedModality": "识别模态",
-        "confidence": "置信度",
-        "flowGraphTitle": "工作流节点流图与插槽标注",
-        "flowGraphDesc": "彩色徽章标示画布保留槽位；点击节点可一键覆盖分配槽位角色",
-        "saveToCanvas": "保存到我的画布",
-        "saveSuccess": "工作流已成功保存至您的本地画布与渠道配置！",
-        "openCanvas": "前往我的画布",
-        "goToWorkflows": "查看工作流管理",
-        "downloadJson": "导出标准化工作流 (JSON)",
-        "exportBundle": "导出社区分享包 (ZIP)",
-        "slotOverrideTitle": "指派画布槽位角色",
-        "slotOverrideDesc": "为当前节点分配在画布中连线与填写的保留插槽：",
-        "slotPrompt": "正向提示词 (prompt)",
-        "slotNegative": "负向提示词 (negative_prompt)",
-        "slotSeed": "采样随机种子 (seed)",
-        "slotFirstFrame": "视频首帧参考 (first_frame)",
-        "slotLastFrame": "视频尾帧参考 (last_frame)",
-        "slotRefImage": "垫图参考 (ref_image_01)",
-        "slotOutputImage": "最终图像输出 (output_image)",
-        "slotOutputVideo": "最终视频输出 (output_video)",
-        "slotClear": "清除自定义槽位",
-        "workflowMeta": "工作流元数据配置",
-        "workflowName": "工作流名称",
-        "workflowAuthor": "创作者 / 署名",
-        "workflowDesc": "功能描述",
-        "workflowTags": "标签 (逗号分隔)",
-        "installToCanvas": "一键安装到画布",
-        "installed": "已安装",
-        "author": "作者",
-        "minVram": "显存建议",
-        "filterAll": "全部模态",
-        "searchPlaceholder": "搜索工作流名称、作者或标签...",
-        "imageMissingMetadata": "该图片未检测到内嵌的 ComfyUI 工作流元数据，请上传由 ComfyUI 生成的原始 PNG/WebP 图像或直接导入 JSON 文件。"
     }
 };
